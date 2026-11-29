@@ -1,0 +1,20 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><title>画地为牢 双人派对黑盒 One Page</title>
+<style>@page{size:A4;margin:16mm}*{box-sizing:border-box}body{font:13px/1.5 'Microsoft YaHei',sans-serif;color:#17212b;margin:0;background:#e9edf1}main{width:210mm;min-height:297mm;margin:20px auto;background:white;padding:16mm}h1{font-size:27px;margin:0 0 5px}h2{font-size:16px;margin:12px 0 5px}p{margin:5px 0}small{color:#526171}table{border-collapse:collapse;width:100%;margin:7px 0;font-size:13px}th,td{text-align:left;border:1px solid #cbd3db;padding:8px}th{background:#eef2f5}.lead{font-size:16px;margin:14px 0}.note{padding:10px 12px;background:#eef6f5;border-left:3px solid #278e88}footer{margin-top:15px;font-size:12px;color:#526171}@media print{body{background:white}main{width:auto;min-height:0;margin:0;padding:0}}</style>
+<main><h1>画地为牢 双人派对黑盒</h1><small>One Page · 可行性验证版 · 2026年11月29日 · Unity 2022.3.62f2c1</small>
+<p class="lead">一人尝试穿越场地，另一人布置机关，并在跑图时抓准机会操控最近的机关。</p>
+<p>定位：参考《超级鸡马》的本地派对对抗方向。本阶段只验证移动、布置与实时干预是否有趣，不定义正式比赛胜负。</p>
+<h2>核心循环</h2><p><b>陷阱回合布置 → 双方确认就绪 → 角色跑图与陷阱方实时操作 → 记录抵达或失败 → 重试、继续布置或手动换边。</b></p>
+<p>同一台电脑共用键鼠。布置阶段由陷阱方操作；跑图阶段双方同时操作。交接确认前机关和角色均不运动。</p>
+<h2>角色与操作</h2><p><b>角色方：</b>仅 WASD。当前原型采用横版平台：A/D 左右移动，W 跳跃，S 加速下落；无空格跳跃、二段跳和冲刺。目标为抵达出口。</p>
+<p><b>陷阱方：</b>鼠标放置、右键删除，1/2/3 选择类别，R 调整风扇方向；跑图时 Space 激活距离角色最近的手操机关。</p>
+<h2>三类机关</h2><table><tr><th>类型与样例</th><th>验证行为</th><th>初始测试参数</th></tr>
+<tr><td>固定式 电风扇</td><td>持续向指定方向施力，可帮助或干扰角色</td><td>四向旋转；射程 5 格</td></tr>
+<tr><td>自动式 感应炸弹</td><td>角色靠近后开始倒计时，离开范围也不取消；每次跑图引爆一次</td><td>感应 2.4 格；延迟 0.9 秒；爆炸半径 2 格</td></tr>
+<tr><td>手操式 脉冲机关</td><td>Space 出手；同一时间只有最近的一台可以被激活</td><td>间距 ≥4.5 格；前摇 0.18 秒；半径 2 格；冷却 1.8 秒</td></tr></table>
+<p>最近判定使用角色中心与机关中心的直线距离；最近机关冷却时不能跳过它操作更远机关。界面用高亮与连线标记当前可操作对象。</p>
+<h2>验证场景与边界</h2><p>一张短横版场地，包含平台、高低路线、落坑和出口。机关吸附平台上表面，不得重叠；出生点与出口设保护区。无费用、数量配额、训练回放或章节解锁，可空场测试。</p>
+<p>抵达、被炸弹或脉冲击中、跌出地图均结束本次尝试。仅记录次数与用时；重试重置机关状态，继续布置保留机关，手动换边不清场。不自动计分、判胜负或切换身份。</p>
+<h2>本轮要回答的问题</h2><p>① 仅 WASD 的移动是否顺手？② 风力是否能产生可读的路线变化？③ 炸弹预警能否被理解并躲避？④ 最近机关限制是否让陷阱方有时机选择，角色方有反制空间？</p>
+<p class="note"><b>待定：</b>胜负与计分、自动换边条件、每回合可放数量、机关继承与拆除规则、地图与机关平衡。表中数值只是可调验证参数，不作为最终设计承诺。</p>
+<footer>交付边界：灰盒几何与必要提示；优先验证双人交互，不制作正式美术、音效、联机与完整赛事系统。</footer></main></html>
+
