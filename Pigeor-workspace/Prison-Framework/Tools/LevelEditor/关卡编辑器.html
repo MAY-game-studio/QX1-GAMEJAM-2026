@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#15191f"><title>关卡工坊 · 画地为牢</title><style>:root{font-family:"Segoe UI","Microsoft YaHei",sans-serif;color:#e9edf2;background:#11151b;color-scheme:dark;font-size:16px;--border:#303844;--accent:#a9dfec;--muted:#9ba9b9}*{box-sizing:border-box}body{margin:0;height:100dvh;display:flex;flex-direction:column;overflow:hidden}button,input{font:inherit}button{border:1px solid var(--border);background:#242c36;color:inherit;border-radius:7px;padding:9px 14px;cursor:pointer;white-space:nowrap;transition:background .12s}button:hover{background:#344150}button:focus-visible,input:focus-visible,canvas:focus-visible{outline:2px solid var(--accent);outline-offset:2px}button:disabled{opacity:.35;cursor:default}.primary{background:var(--accent);border-color:var(--accent);color:#13222c;font-weight:650}.primary:hover{background:#d1eff6}.subtle{color:#c6a8a5}header{height:88px;min-height:88px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 28px;background:#191f27;gap:20px}.brand{display:flex;gap:14px;align-items:center}.brand-mark{display:grid;place-items:center;font-size:34px;width:46px;height:46px;background:#a9dfec15;border:1px solid #a9dfec42;border-radius:10px;color:var(--accent)}h1{font-size:23px;letter-spacing:.04em;margin:0 0 2px}header p{font-size:14px;color:var(--muted);margin:0}.header-actions{display:flex;align-items:center;gap:10px}#save-status{font-size:14px;color:var(--muted);margin-right:10px}main{display:flex;flex:1;min-height:0}aside{width:272px;min-width:272px;background:#191f27;border-right:1px solid var(--border);padding:22px 20px;overflow-y:auto;display:flex;flex-direction:column;gap:24px}section h2{font-size:14px;color:var(--muted);font-weight:500;letter-spacing:.08em;margin:0 0 12px}.tiles{display:grid;gap:8px}.tile{display:flex;align-items:center;text-align:left;gap:12px;padding:12px}.tile span:nth-child(2){flex:1}.tile small{display:block;font-size:13px;color:var(--muted);margin-top:3px}.active{border-color:var(--accent);background:#233641}.swatch{width:34px;height:34px;display:block;border:1px solid #566577;border-radius:3px}.swatch.wall{background:#d3b890;box-shadow:inset 0 3px #f0dab6,inset 0 -3px #9d815d}.swatch.air{background:repeating-conic-gradient(#202732 0% 25%,#303946 0% 50%) 50% / 12px 12px}kbd{font:12px/1.5 Consolas,monospace;color:#a4b1c1;border:1px solid #485465;border-radius:4px;padding:0 5px}.tools{display:grid;grid-template-columns:1fr 1fr;gap:8px}.tools button{text-align:left;font-size:15px;padding:10px}.tools kbd{float:right;margin-left:8px}.help{color:var(--muted);font-size:13px;line-height:1.8;margin:10px 0 0}.map-settings label{font-size:14px;color:#b4c0ce;display:block;margin:0 0 12px}.map-settings input{width:100%;margin-top:7px;padding:9px 10px;border:1px solid #3c4756;border-radius:6px;background:#111820;color:#edf2f7;min-width:0}.dimensions{display:flex;gap:12px}.dimensions label{width:50%}.full{width:100%}.bottom-actions{display:grid;gap:8px;margin-top:auto}.workspace{display:flex;flex:1;flex-direction:column;min-width:0;min-height:0}.toolbar{height:62px;min-height:62px;display:flex;align-items:center;justify-content:space-between;padding:0 20px;gap:16px;border-bottom:1px solid var(--border);background:#1b222b}.toolbar button{font-size:14px;padding:7px 10px}.history,.view-controls{display:flex;align-items:center;gap:8px}.view-controls label{font-size:14px;display:flex;align-items:center;gap:5px;margin-right:8px}input[type=checkbox]{accent-color:var(--accent)}#map-summary,#zoom{font-size:14px;color:#b7c4d3}#zoom{width:48px;text-align:center}#viewport{flex:1;position:relative;min-height:0;overflow:hidden;background:#10151b}canvas{width:100%;height:100%;display:block;touch-action:none;cursor:crosshair}.canvas-badge{position:absolute;bottom:16px;left:20px;padding:7px 12px;background:#171f28dd;border:1px solid #303b49;border-radius:5px;font-size:13px;color:#8394a9;pointer-events:none}footer{height:38px;min-height:38px;display:flex;gap:24px;align-items:center;padding:0 20px;border-top:1px solid var(--border);font-size:13px;color:var(--muted);background:#191f27}footer span:last-child{margin-left:auto}#toast{position:fixed;bottom:58px;left:50%;transform:translateX(-50%);padding:12px 20px;border:1px solid #527485;background:#233743;box-shadow:0 8px 30px #0006;border-radius:8px;max-width:90vw;opacity:0;pointer-events:none;transition:opacity .15s}#toast.visible{opacity:1}dialog{background:#1b232d;border:1px solid #526477;border-radius:12px;padding:28px;color:#e9edf2;max-width:450px}dialog::backdrop{background:#0009}dialog h2{margin:0;font-size:21px}dialog p{line-height:1.7;color:#aab8c9}dialog form>div{display:flex;gap:10px;justify-content:flex-end}@media(max-width:1000px){aside{width:236px;min-width:236px;padding:18px 14px}header{padding:0 18px}.toolbar{padding:0 12px;gap:8px}#map-summary{display:none}.view-controls label{margin-right:0}footer span:last-child{display:none}#save-status{display:none}}@media(max-width:640px){body{overflow:auto;height:100dvh}header{height:76px;min-height:76px;padding:0 12px}.brand-mark{display:none}h1{font-size:18px}header p{font-size:12px}.header-actions{gap:6px}.header-actions button{font-size:14px;padding:8px}main{flex-direction:column}aside{width:100%;min-width:0;max-height:235px;display:grid;grid-template-columns:1fr 1fr;gap:16px;padding:12px;border-right:0;border-bottom:1px solid var(--border)}.map-settings,.bottom-actions{display:none}.tiles{grid-template-columns:1fr 1fr}.tile{padding:7px;gap:6px}.swatch{width:20px;height:20px}.tile small,.tile kbd{display:none}.tools{grid-template-columns:repeat(3,1fr)}.tools button{padding:7px}.tools kbd{display:none}.help{font-size:12px}section h2{margin-bottom:8px}.toolbar{height:50px;min-height:50px;flex-wrap:wrap}.view-controls label{display:none}.toolbar button{padding:5px 8px}.workspace{min-height:300px}.canvas-badge{display:none}footer{gap:12px;padding:0 12px}}
+</style></head>
+<body>
+<header><div class="brand"><span class="brand-mark" aria-hidden="true">▦</span><div><h1>关卡工坊</h1><p>画地为牢 / 2D 地图编辑器</p></div></div><div class="header-actions"><span id="save-status" role="status">本地草稿</span><button id="import">导入 JSON</button><button id="export" class="primary">导出地图</button><input id="file" type="file" accept=".json,application/json" hidden></div></header>
+<main><aside>
+<section><h2>砖块</h2><div class="tiles"><button class="tile active" data-tile="1" aria-pressed="true"><span class="swatch wall"></span><span>墙体<small>有碰撞</small></span><kbd>2</kbd></button><button class="tile" data-tile="0" aria-pressed="false"><span class="swatch air"></span><span>空气<small>清除砖块</small></span><kbd>1</kbd></button></div></section>
+<section><h2>绘制工具</h2><div class="tools"><button data-tool="brush" class="active" aria-pressed="true">画笔 <kbd>B</kbd></button><button data-tool="rect" aria-pressed="false">矩形 <kbd>R</kbd></button><button data-tool="fill" aria-pressed="false">填充 <kbd>F</kbd></button></div><p class="help">左键绘制，右键擦除。<br>空格拖动或中键拖动画布。</p></section>
+<section class="map-settings"><h2>地图设置</h2><label>地图名称<input id="name" maxlength="80" value="未命名关卡" autocomplete="off"></label><div class="dimensions"><label>宽度 / 格<input id="width" type="number" min="1" max="256" value="48"></label><label>高度 / 格<input id="height" type="number" min="1" max="256" value="24"></label></div><label>每格尺寸 / Unity 单位<input id="cellsize" type="number" min="0.25" max="4" step="0.25" value="1"></label><button id="resize" class="full">应用设置</button><p class="help">调整尺寸保留左下角内容。<br>原点位于左下角，向右 / 向上递增。</p></section>
+<section class="bottom-actions"><button id="sample">载入示例</button><button id="clear" class="subtle">清空地图</button></section>
+</aside>
+<div class="workspace"><div class="toolbar"><div class="history"><button id="undo" title="撤销 Ctrl+Z">撤销</button><button id="redo" title="重做 Ctrl+Shift+Z">重做</button></div><span id="map-summary">48 × 24</span><div class="view-controls"><label><input id="grid" type="checkbox" checked>网格</label><button id="zoom-out" aria-label="缩小">−</button><span id="zoom">100%</span><button id="zoom-in" aria-label="放大">＋</button><button id="fit">适应画布</button></div></div>
+<div id="viewport"><canvas id="canvas" tabindex="0" aria-label="地图绘制画布。选择工具后用鼠标绘制，右键擦除。"></canvas><div class="canvas-badge">左下角原点 · 仅空气 / 墙体</div></div>
+<footer><span id="cursor">坐标 —</span><span id="tile-count">墙体 0 格</span><span>滚轮缩放 · Ctrl+Z 撤销 · Ctrl+S 导出</span></footer></div>
+</main><div id="toast" role="status" aria-live="polite"></div>
+<dialog id="confirm"><form method="dialog"><h2 id="confirm-title">确认操作</h2><p id="confirm-message"></p><div><button value="cancel">取消</button><button value="ok" class="primary">确定</button></div></form></dialog>
+<script>(function (root) {
+  'use strict';
+  const FORMAT = 'prison.tilemap';
+  function integer(n, low, high, label) {
+    if (!Number.isInteger(n) || n < low || n > high) throw new Error(label + '须为 ' + low + '–' + high + ' 的整数');
+  }
+  function validate(raw) {
+    if (!raw || raw.format !== FORMAT || raw.version !== 1) throw new Error('不支持的地图格式或版本');
+    integer(raw.width, 1, 256, '宽度'); integer(raw.height, 1, 256, '高度');
+    if (typeof raw.cellSize !== 'number' || !Number.isFinite(raw.cellSize) || raw.cellSize < .25 || raw.cellSize > 4) throw new Error('每格尺寸须在 0.25–4 之间');
+    if (!Array.isArray(raw.tiles) || raw.tiles.length !== raw.width * raw.height) throw new Error('砖块数量与地图尺寸不一致');
+    if (raw.tiles.some(v => v !== 0 && v !== 1)) throw new Error('砖块只支持 0（空气）和 1（墙体）');
+    if (typeof raw.name !== 'string' || !raw.name.trim() || raw.name.length > 80) throw new Error('地图名称须为 1–80 个字符');
+    return { format: FORMAT, version: 1, name: raw.name.trim(), width: raw.width, height: raw.height, cellSize: raw.cellSize, tiles: raw.tiles.slice() };
+  }
+  function create(width = 48, height = 24, name = '未命名关卡', cellSize = 1) {
+    integer(width, 1, 256, '宽度'); integer(height, 1, 256, '高度');
+    return validate({ format: FORMAT, version: 1, name, width, height, cellSize, tiles: Array(width * height).fill(0) });
+  }
+  function inside(map, x, y) { return x >= 0 && x < map.width && y >= 0 && y < map.height; }
+  function set(map, x, y, tile) { if (inside(map, x, y)) map.tiles[y * map.width + x] = tile; }
+  function line(map, x0, y0, x1, y1, tile) {
+    if (!inside(map, x0, y0) || !inside(map, x1, y1)) return;
+    let dx = Math.abs(x1 - x0), sx = x0 < x1 ? 1 : -1, dy = -Math.abs(y1 - y0), sy = y0 < y1 ? 1 : -1, e = dx + dy;
+    for (;;) { set(map, x0, y0, tile); if (x0 === x1 && y0 === y1) break; const e2 = e * 2; if (e2 >= dy) { e += dy; x0 += sx; } if (e2 <= dx) { e += dx; y0 += sy; } }
+  }
+  function rectangle(map, a, b, tile) {
+    for (let y = Math.max(0, Math.min(a.y, b.y)); y <= Math.min(map.height - 1, Math.max(a.y, b.y)); y++)
+      for (let x = Math.max(0, Math.min(a.x, b.x)); x <= Math.min(map.width - 1, Math.max(a.x, b.x)); x++) set(map, x, y, tile);
+  }
+  function fill(map, x, y, tile) {
+    if (!inside(map, x, y)) return;
+    const from = map.tiles[y * map.width + x]; if (from === tile) return;
+    const stack = [y * map.width + x]; map.tiles[stack[0]] = tile;
+    while (stack.length) {
+      const i = stack.pop(), px = i % map.width, py = Math.floor(i / map.width);
+      for (const [nx, ny] of [[px - 1, py], [px + 1, py], [px, py - 1], [px, py + 1]]) {
+        if (!inside(map, nx, ny)) continue; const j = ny * map.width + nx;
+        if (map.tiles[j] === from) { map.tiles[j] = tile; stack.push(j); }
+      }
+    }
+  }
+  function resize(map, width, height) {
+    const next = create(width, height, map.name, map.cellSize);
+    for (let y = 0; y < Math.min(height, map.height); y++) for (let x = 0; x < Math.min(width, map.width); x++) next.tiles[y * width + x] = map.tiles[y * map.width + x];
+    return next;
+  }
+  function sample() {
+    const m = create(48, 24, '试验场');
+    rectangle(m, { x: 0, y: 0 }, { x: 47, y: 0 }, 1);
+    rectangle(m, { x: 10, y: 4 }, { x: 17, y: 4 }, 1);
+    rectangle(m, { x: 24, y: 7 }, { x: 32, y: 7 }, 1);
+    rectangle(m, { x: 36, y: 3 }, { x: 42, y: 3 }, 1);
+    return m;
+  }
+  const api = { validate, create, inside, set, line, rectangle, fill, resize, sample };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+  else root.TileMap = api;
+})(typeof globalThis !== 'undefined' ? globalThis : this);
+</script><script>/* global TileMap */
+(() => {
+  'use strict';
+  const $ = id => document.getElementById(id), canvas = $('canvas'), ctx = canvas.getContext('2d');
+  const storageKey = 'prison-tile-editor-v1';
+  let map = TileMap.create(), tile = 1, tool = 'brush', zoom = 24, ox = 60, oy = 40, cw = 0, ch = 0, dpr = 1;
+  let history = [], future = [], gesture = null, hover = null, space = false, toastTimer, saveTimer;
+  let storageOK = true, dirty = false;
+  const copy = value => JSON.parse(JSON.stringify(value));
+  function toast(message) { $('toast').textContent = message; $('toast').classList.add('visible'); clearTimeout(toastTimer); toastTimer = setTimeout(() => $('toast').classList.remove('visible'), 2600); }
+  try { const saved = localStorage.getItem(storageKey); if (saved) map = TileMap.validate(JSON.parse(saved)); } catch { storageOK = false; }
+  function save() {
+    clearTimeout(saveTimer); $('save-status').textContent = '正在保存草稿…';
+    saveTimer = setTimeout(() => {
+      try { localStorage.setItem(storageKey, JSON.stringify(map)); storageOK = true; $('save-status').textContent = '已保存到本机浏览器'; }
+      catch { storageOK = false; $('save-status').textContent = '草稿未保存，请导出'; }
+    }, 250);
+  }
+  function sync() {
+    $('name').value = map.name; $('width').value = map.width; $('height').value = map.height; $('cellsize').value = map.cellSize;
+    $('map-summary').textContent = map.width + ' × ' + map.height + ' 格';
+    $('tile-count').textContent = '墙体 ' + map.tiles.reduce((a, b) => a + b, 0) + ' 格';
+    $('undo').disabled = !history.length; $('redo').disabled = !future.length;
+    draw();
+  }
+  function commit(before) {
+    if (JSON.stringify(before) === JSON.stringify(map)) { sync(); return; }
+    history.push(before); if (history.length > 40) history.shift(); future = []; dirty = true; save(); sync();
+  }
+  function replace(next) { const before = copy(map); map = next; commit(before); fit(); }
+  function undo() { if (!history.length || gesture) return; future.push(copy(map)); map = history.pop(); dirty = true; save(); sync(); }
+  function redo() { if (!future.length || gesture) return; history.push(copy(map)); map = future.pop(); dirty = true; save(); sync(); }
+  function setTile(value) { tile = value; document.querySelectorAll('[data-tile]').forEach(b => { const on = Number(b.dataset.tile) === tile; b.classList.toggle('active', on); b.setAttribute('aria-pressed', on); }); draw(); }
+  function setTool(value) { tool = value; document.querySelectorAll('[data-tool]').forEach(b => { const on = b.dataset.tool === tool; b.classList.toggle('active', on); b.setAttribute('aria-pressed', on); }); draw(); }
+  function fit() { zoom = Math.max(1, Math.min(64, (cw - 90) / map.width, (ch - 90) / map.height)); ox = (cw - map.width * zoom) / 2; oy = (ch - map.height * zoom) / 2; draw(); }
+  function resizeCanvas() { const r = canvas.getBoundingClientRect(); cw = r.width; ch = r.height; dpr = Math.min(devicePixelRatio || 1, 2); canvas.width = Math.round(cw * dpr); canvas.height = Math.round(ch * dpr); draw(); }
+  function zoomAt(factor, x = cw / 2, y = ch / 2) { const old = zoom; zoom = Math.max(1, Math.min(96, zoom * factor)); ox = x - (x - ox) / old * zoom; oy = y - (y - oy) / old * zoom; draw(); }
+  function screenPoint(e) { const r = canvas.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; }
+  function cell(p) { return { x: Math.floor((p.x - ox) / zoom), y: map.height - 1 - Math.floor((p.y - oy) / zoom) }; }
+  function clampCell(p) { return { x: Math.max(0, Math.min(map.width - 1, p.x)), y: Math.max(0, Math.min(map.height - 1, p.y)) }; }
+  function tileRect(x, y, w = 1, h = 1) { return [ox + x * zoom, oy + (map.height - y - h) * zoom, w * zoom, h * zoom]; }
+  function draw() {
+    if (!cw || !ch) return;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, cw, ch);
+    ctx.fillStyle = '#10151b'; ctx.fillRect(0, 0, cw, ch);
+    ctx.shadowColor = '#0007'; ctx.shadowBlur = 20; ctx.fillStyle = '#1c2530'; ctx.fillRect(ox, oy, map.width * zoom, map.height * zoom); ctx.shadowBlur = 0;
+    const minX = Math.max(0, Math.floor(-ox / zoom)), maxX = Math.min(map.width, Math.ceil((cw - ox) / zoom));
+    const minRow = Math.max(0, Math.floor(-oy / zoom)), maxRow = Math.min(map.height, Math.ceil((ch - oy) / zoom));
+    for (let row = minRow; row < maxRow; row++) for (let x = minX; x < maxX; x++) {
+      const y = map.height - 1 - row; if (!map.tiles[y * map.width + x]) continue;
+      const [sx, sy, w, h] = tileRect(x, y);
+      ctx.fillStyle = '#d3b890'; ctx.fillRect(sx, sy, w, h);
+      if (zoom > 8) { ctx.fillStyle = '#efdab8'; ctx.fillRect(sx + 1, sy + 1, Math.max(0, w - 2), Math.min(3, zoom * .12)); ctx.fillStyle = '#a18a67'; ctx.fillRect(sx + 1, sy + h - 2, Math.max(0, w - 2), 1); }
+    }
+    if ($('grid').checked && zoom >= 6) {
+      ctx.lineWidth = 1; ctx.strokeStyle = '#65768a35'; ctx.beginPath();
+      for (let x = minX; x <= maxX; x++) { const sx = Math.round(ox + x * zoom) + .5; ctx.moveTo(sx, Math.max(oy, 0)); ctx.lineTo(sx, Math.min(ch, oy + map.height * zoom)); }
+      for (let r = minRow; r <= maxRow; r++) { const sy = Math.round(oy + r * zoom) + .5; ctx.moveTo(Math.max(ox, 0), sy); ctx.lineTo(Math.min(cw, ox + map.width * zoom), sy); }
+      ctx.stroke();
+    }
+    ctx.strokeStyle = '#748599'; ctx.lineWidth = 1; ctx.strokeRect(ox, oy, map.width * zoom, map.height * zoom);
+    ctx.fillStyle = '#7f92a8'; ctx.font = '12px "Segoe UI", sans-serif'; ctx.textAlign = 'center';
+    const step = Math.max(1, Math.ceil(56 / zoom));
+    for (let x = 0; x < map.width; x += step) { const sx = ox + (x + .5) * zoom; if (sx > 0 && sx < cw) ctx.fillText(String(x), sx, oy + map.height * zoom + 19); }
+    ctx.textAlign = 'right';
+    for (let y = 0; y < map.height; y += step) { const sy = oy + (map.height - y - .5) * zoom + 4; if (sy > 0 && sy < ch) ctx.fillText(String(y), ox - 9, sy); }
+    if (hover && TileMap.inside(map, hover.x, hover.y)) {
+      let rect = tileRect(hover.x, hover.y); let activeTile = tile;
+      if (gesture && gesture.type === 'rect') { const a = gesture.start, b = clampCell(hover); rect = tileRect(Math.min(a.x, b.x), Math.min(a.y, b.y), Math.abs(a.x - b.x) + 1, Math.abs(a.y - b.y) + 1); activeTile = gesture.tile; }
+      ctx.fillStyle = activeTile ? '#bce6f044' : '#f38f8f33'; ctx.fillRect(...rect); ctx.strokeStyle = activeTile ? '#a9dfec' : '#e99b96'; ctx.lineWidth = 2; ctx.strokeRect(...rect);
+    }
+    $('zoom').textContent = Math.round(zoom / 24 * 100) + '%';
+  }
+  function endGesture(cancel = false) {
+    if (!gesture) return;
+    const g = gesture; gesture = null;
+    if (g.type === 'pan') { draw(); return; }
+    if (cancel) { map = g.before; sync(); return; }
+    if (g.type === 'rect') TileMap.rectangle(map, g.start, g.last, g.tile);
+    commit(g.before);
+  }
+  canvas.addEventListener('contextmenu', e => e.preventDefault());
+  canvas.addEventListener('pointerdown', e => {
+    if (gesture || ![0, 1, 2].includes(e.button)) return;
+    canvas.focus(); const p = screenPoint(e); const c = cell(p); canvas.setPointerCapture(e.pointerId); e.preventDefault();
+    if (space || e.button === 1) { gesture = { type: 'pan', sx: p.x, sy: p.y, ox, oy }; return; }
+    if (!TileMap.inside(map, c.x, c.y)) return;
+    const value = e.button === 2 ? 0 : tile;
+    gesture = { type: e.button === 2 ? 'brush' : tool, tile: value, before: copy(map), start: c, last: c };
+    hover = c;
+    if (gesture.type === 'fill') { TileMap.fill(map, c.x, c.y, value); endGesture(); }
+    else if (gesture.type === 'brush') { TileMap.set(map, c.x, c.y, value); draw(); }
+  });
+  canvas.addEventListener('pointermove', e => {
+    const p = screenPoint(e); hover = cell(p);
+    $('cursor').textContent = TileMap.inside(map, hover.x, hover.y) ? '坐标 ' + hover.x + ', ' + hover.y : '坐标 —';
+    if (gesture) {
+      if (gesture.type === 'pan') { ox = gesture.ox + p.x - gesture.sx; oy = gesture.oy + p.y - gesture.sy; }
+      else { const c = clampCell(hover); if (gesture.type === 'brush') TileMap.line(map, gesture.last.x, gesture.last.y, c.x, c.y, gesture.tile); gesture.last = c; }
+    }
+    draw();
+  });
+  canvas.addEventListener('pointerup', () => endGesture());
+  canvas.addEventListener('pointercancel', () => endGesture(true));
+  canvas.addEventListener('lostpointercapture', () => endGesture());
+  canvas.addEventListener('pointerleave', () => { if (!gesture) { hover = null; draw(); } });
+  canvas.addEventListener('wheel', e => { e.preventDefault(); const p = screenPoint(e); zoomAt(Math.exp(-e.deltaY * .0015), p.x, p.y); }, { passive: false });
+  window.addEventListener('blur', () => { space = false; endGesture(); });
+  function ask(title, message) { const d = $('confirm'); $('confirm-title').textContent = title; $('confirm-message').textContent = message; return new Promise(resolve => { d.addEventListener('close', () => resolve(d.returnValue === 'ok'), { once: true }); d.showModal(); }); }
+  function exportMap() {
+    endGesture();
+    const blob = new Blob([JSON.stringify(map, null, 2)], { type: 'application/json' }); const url = URL.createObjectURL(blob);
+    const a = document.createElement('a'); a.href = url; a.download = (map.name.replace(/[<>:"/\\|?*\x00-\x1f]/g, '_') || 'map') + '.json'; a.click(); setTimeout(() => URL.revokeObjectURL(url), 1000);
+    dirty = false; toast('地图已导出；可在 Unity 的 Prison 菜单中导入。');
+  }
+  $('export').onclick = exportMap; $('import').onclick = () => $('file').click();
+  $('file').onchange = async e => {
+    const file = e.target.files[0]; e.target.value = ''; if (!file) return;
+    try {
+      if (file.size > 2 * 1024 * 1024) throw new Error('文件超过 2 MB，请选择地图 JSON');
+      const next = TileMap.validate(JSON.parse(await file.text()));
+      if (await ask('导入地图', '将当前画布替换为“' + next.name + '”。导入后可撤销恢复。')) { replace(next); toast('地图已导入'); }
+    } catch (error) { toast('导入失败：' + error.message); }
+  };
+  $('undo').onclick = undo; $('redo').onclick = redo;
+  $('zoom-in').onclick = () => zoomAt(1.25); $('zoom-out').onclick = () => zoomAt(.8); $('fit').onclick = fit; $('grid').onchange = draw;
+  document.querySelectorAll('[data-tile]').forEach(b => b.onclick = () => setTile(Number(b.dataset.tile)));
+  document.querySelectorAll('[data-tool]').forEach(b => b.onclick = () => setTool(b.dataset.tool));
+  $('resize').onclick = async () => {
+    try {
+      const w = Number($('width').value), h = Number($('height').value), size = Number($('cellsize').value), name = $('name').value.trim();
+      const next = TileMap.validate({ ...TileMap.resize(map, w, h), cellSize: size, name });
+      if ((w < map.width || h < map.height) && !await ask('缩小地图', '右侧或上方超出新尺寸的内容会裁切。此操作可撤销。')) return;
+      replace(next); toast('地图设置已应用');
+    } catch (error) { toast(error.message); }
+  };
+  $('name').onchange = () => { const name = $('name').value.trim(); if (!name) { $('name').value = map.name; return; } const before = copy(map); map.name = name; commit(before); };
+  $('clear').onclick = async () => { if (await ask('清空地图', '清除所有墙体，保留地图尺寸。此操作可撤销。')) replace(TileMap.create(map.width, map.height, map.name, map.cellSize)); };
+  $('sample').onclick = async () => { if (await ask('载入示例', '替换为 48 × 24 的基础平台地图。此操作可撤销。')) replace(TileMap.sample()); };
+  window.addEventListener('keydown', e => {
+    if ($('confirm').open) return;
+    const k = e.key.toLowerCase();
+    if ((e.ctrlKey || e.metaKey) && k === 's') { e.preventDefault(); e.target.blur(); exportMap(); return; }
+    if (e.target.matches('input,textarea')) return;
+    if ((e.ctrlKey || e.metaKey) && k === 'z') { e.preventDefault(); e.shiftKey ? redo() : undo(); return; }
+    if ((e.ctrlKey || e.metaKey) && k === 'y') { e.preventDefault(); redo(); return; }
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    if (k === ' ') { e.preventDefault(); space = true; canvas.style.cursor = 'grab'; }
+    if (k === '1') setTile(0); if (k === '2') setTile(1);
+    if (k === 'b') setTool('brush'); if (k === 'r') setTool('rect'); if (k === 'f') setTool('fill');
+    if (k === 'e') { setTile(0); setTool('brush'); }
+    if (k === 'escape') endGesture(true);
+  });
+  window.addEventListener('keyup', e => { if (e.key === ' ') { space = false; canvas.style.cursor = 'crosshair'; } });
+  window.addEventListener('beforeunload', e => { if (dirty && !storageOK) { e.preventDefault(); e.returnValue = ''; } });
+  new ResizeObserver(resizeCanvas).observe($('viewport'));
+  resizeCanvas(); sync(); fit();
+  $('save-status').textContent = storageOK ? '草稿自动保存在本机' : '请导出地图以保存';
+})();
+</script></body></html>

@@ -1,0 +1,11 @@
+Mode: built-in image_gen, edit existing images, transparent_background=true.
+Input originals are retained alongside this file. Outputs are project-owned transparent PNG sheets.
+
+PencilSheet.png prompt:
+Edit target: the attached hand-drawn pencil trap sheet. Remove ONLY the bright chroma-green background to true alpha transparency, keeping the two white torn-paper cutout stickers and all pencil art exactly as supplied, including the legitimately green pencil. Keep both states: short square pencil bundle on LEFT, tall extended pencil bundle on RIGHT, with a generous transparent gap between them. Keep six pencil colors, rough paper edges, graphite outlines, proportions, orientation and hand-painted texture. Do not redraw, recolor, add text, shadows or checkerboard. Frame both complete stickers with transparent padding. Output a transparent sprite sheet, short state in left half, long state in right half.
+
+BlackHole.png prompt:
+Edit target: attached hand-drawn black-hole paper sticker on a bright green screen. Remove only the external bright chroma-green background to genuine alpha transparency. Preserve the entire square white paper, torn edges, black purple swirling hole, purple rays, yellow accent, original hand-drawn texture and shape exactly. No redraw, no new objects or text, no shadow and no checkerboard background. Single centered square cutout, crop the huge unused green canvas down to moderate transparent margins around the sticker.
+
+EraserSheet.png prompt:
+Edit target: attached hand-drawn hanging eraser trap on bright green screen. Extract into TWO separately movable white-paper cutout sprite pieces on genuine transparent background. TOP half: the upper white-paper support and black hanging connector, keeping its original hand-drawn design; end the connector just before it touches the eraser. BOTTOM half: the complete HORIZONTAL eraser and its white paper border, white left tip and blue body with angry face, exactly as supplied. Separate the two pieces with a broad transparent horizontal gap, top support entirely in top half and horizontal eraser entirely in bottom half. Remove all external chroma green including gaps beside the connector. Preserve hand-drawn lines, white paper and texture; do not rotate, redraw, recolor, add text, shadows or checkerboard. The eraser remains horizontal.

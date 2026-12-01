@@ -1,0 +1,1 @@
+{"name":"Prison.Editor","rootNamespace":"Prison.Editor","references":["Prison.Core","Prison.Runtime"],"includePlatforms":["Editor"]}

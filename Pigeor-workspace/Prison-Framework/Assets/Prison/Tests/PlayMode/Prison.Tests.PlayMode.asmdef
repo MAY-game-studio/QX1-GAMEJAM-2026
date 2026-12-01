@@ -1,0 +1,1 @@
+{"name":"Prison.Tests.PlayMode","rootNamespace":"Prison.Tests","references":["Prison.Core","Prison.Runtime"],"optionalUnityReferences":["TestAssemblies"]}

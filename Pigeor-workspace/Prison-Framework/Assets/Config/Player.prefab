@@ -1,0 +1,69 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1 &954482156427836760
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 188682263204800928}
+  - component: {fileID: 4356313796889786426}
+  m_Layer: 0
+  m_Name: Player
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &188682263204800928
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 954482156427836760}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &4356313796889786426
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 954482156427836760}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 44b22962010a4c24b6ff60758ae9ec65, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  parameters:
+    standingSize: {x: 3, y: 4}
+    crouchingSize: {x: 3, y: 3}
+    runSpeed: 16
+    acceleration: 38
+    releaseDeceleration: 18
+    crouchBraking: 45
+    airAcceleration: 22
+    gravity: 64
+    fallGravityMultiplier: 1.6
+    minJumpHeight: 5
+    maxJumpHeight: 8
+    fullJumpHoldTime: 0.24
+    startingCoins: 10
+    roundIncome: 2
+    goalScore: 1
+    refreshCost: 2
+    shopSlots: 3
+    manualSpacing: 4.5
+    spawn: {x: 8, y: 16.03}
+    goalCenter: {x: 74, y: 19}
+    goalSize: {x: 5, y: 6}
+    fallLimit: -5

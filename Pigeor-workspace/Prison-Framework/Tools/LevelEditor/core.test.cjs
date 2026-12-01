@@ -1,0 +1,18 @@
+const assert = require('node:assert/strict');
+const M = require('./core.js');
+let map = M.create(8, 6); M.line(map, 0, 0, 7, 0, 1);
+assert.deepEqual(map.tiles.slice(0, 8), Array(8).fill(1));
+assert.equal(map.tiles[8], 0);
+M.rectangle(map, { x: 2, y: 2 }, { x: 4, y: 3 }, 1);
+assert.equal(map.tiles.reduce((a, b) => a + b), 14);
+M.fill(map, 0, 5, 1); assert.equal(map.tiles.reduce((a, b) => a + b), 48);
+M.fill(map, 0, 5, 0); assert.equal(map.tiles.reduce((a, b) => a + b), 0);
+M.set(map, 1, 1, 1); const resized = M.resize(map, 12, 10);
+assert.equal(resized.tiles[13], 1); assert.equal(resized.tiles.reduce((a, b) => a + b), 1);
+assert.equal(M.resize(map, 1, 1).tiles[0], 0);
+const clone = M.validate(JSON.parse(JSON.stringify(resized))); clone.tiles[13] = 0; assert.equal(resized.tiles[13], 1);
+for (const bad of [{ ...map, width: 0 }, { ...map, tiles: [1] }, { ...map, version: 99 }, { ...map, cellSize: Infinity }, { ...map, name: '' }, { ...map, tiles: map.tiles.map(() => 2) }]) assert.throws(() => M.validate(bad));
+const boundary = M.create(256, 256); M.fill(boundary, 0, 0, 1); assert.equal(boundary.tiles.reduce((a, b) => a + b), 65536);
+const split = M.create(5, 5); M.line(split, 2, 0, 2, 4, 1); M.fill(split, 0, 0, 1); assert.equal(split.tiles.reduce((a, b) => a + b), 15);
+assert.equal(M.sample().format, 'prison.tilemap');
+console.log('PASS: painting, bottom-left indexing, rectangle, connected fill, resizing, validation, maximum map and JSON round-trip.');

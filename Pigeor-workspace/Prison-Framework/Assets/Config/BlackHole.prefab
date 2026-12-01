@@ -1,0 +1,76 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1 &5928579796293218273
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 5111231845070780710}
+  - component: {fileID: 4387746628614879829}
+  m_Layer: 0
+  m_Name: BlackHole
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &5111231845070780710
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5928579796293218273}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &4387746628614879829
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5928579796293218273}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 13bd2f1bf28e4ebbadfaec4e54155799, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  parameters:
+    displayName: "\u9ED1\u6D1E"
+    category: 0
+    prefab: {fileID: 4191368412186440944, guid: eca043741fb7004448b9482e7f2d8edb, type: 3}
+    cost: 4
+    collisionArea:
+      size: {x: 3, y: 3}
+      offset: {x: 0, y: 0}
+    placementArea:
+      size: {x: 3, y: 3}
+      offset: {x: 0, y: 0}
+    footprintArea:
+      size: {x: 3, y: 3}
+      offset: {x: 0, y: 0}
+    placement: 0
+    supportWidth: 1
+    supportHeight: 3
+    icon: {fileID: -7686692139785606271, guid: 7722c2aa53a06cc438d68cfadee0ab26, type: 3}
+    description: "\u9ED1\u6D1E\uFF1A3\xD73\uFF0C\u6301\u7EED\u7275\u5F15 9\xD79 \u533A\u57DF\u5185\u7684\u52A8\u6001\u7269\u4F53\uFF1B\u63A5\u89E6\u6838\u5FC3\u81F4\u6B7B\u3002"
+    extendedHeight: 9
+    retractTime: 1.6
+    influenceSize: {x: 9, y: 9}
+    fallAcceleration: 48
+    radius: 2
+    senseRadius: 2.4
+    delay: 0.9
+    cooldown: 1.8
+    force: 80
+    range: 5
+  legacyDefinition: {fileID: 0}

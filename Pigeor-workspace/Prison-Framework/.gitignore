@@ -1,0 +1,16 @@
+/[Ll]ibrary/
+/[Tt]emp/
+/[Oo]bj/
+/[Ll]ogs/
+/[Uu]serSettings/
+/[Bb]uild*/
+/TestResults/
+/.vs/
+/.idea/
+*.csproj
+*.sln
+*.log
+*.user
+*.pidb
+/PrototypeHistory/
+/Tools/LevelEditor.7z

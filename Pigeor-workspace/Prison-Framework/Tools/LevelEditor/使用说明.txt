@@ -1,0 +1,29 @@
+网页地图编辑器
+
+双击 index.html 即可离线使用；无需 Node、安装包或服务器。
+Unity 中也可以选择 Prison > Level Editor > Open Web Editor。
+
+左键绘制；右键擦除；2 选墙体，1 选空气；B 画笔、R 实心矩形、F 连通区域填充。
+空格拖动或中键拖动平移；滚轮以鼠标为中心缩放；适应画布可重新居中。
+Ctrl+Z 撤销，Ctrl+Shift+Z 或 Ctrl+Y 重做，Ctrl+S 导出 JSON。
+调整宽高保留左下角内容，缩小前会确认；导入/清空/调整尺寸均可撤销。
+浏览器会自动保存一份本机草稿。不同浏览器、文件路径或在线版之间不共享草稿，
+需要用 JSON 传递；浏览器存储不可用时请及时导出。
+
+Unity 导入
+1. 导出 JSON。
+2. 停止 Unity Play，打开 Prison > Level Editor > Import JSON Map。
+3. 选择 JSON，确认尺寸与原点偏移；使用默认 Unit Sprite 或自己的墙体 Sprite。
+4. 保存为新的 .asset 文件，并生成场景地形。
+5. 墙体自动使用 Ground 层（9），生成 SpriteRenderer 和 BoxCollider2D；空气不生成对象。
+6. 导入新建 TileMap 根对象，不删除旧地形。若替换 Sandbox 地图，手动移除旧地形，
+   再调整角色出生点、Goal、摄像机；这些不属于当前两砖块编辑器的内容。
+7. 保存场景。生成的场景根对象支持 Unity 撤销；已保存的地图 .asset 文件独立保留。
+
+数据格式
+format: "prison.tilemap"，version: 1，name: 地图名，width/height: 1–256 格。
+cellSize: 每格对应 Unity 单位（0.25–4）。tiles: 长度为 width*height 的 0/1 整数数组。
+左下角为 (0,0)，先向右、再向上逐行存储，索引为 y*width+x。
+合并仅改变墙体对象数量，不改变格子覆盖范围。导入器不调整游戏规则或现有出生点。
+
+维护：网页无需构建。运行 node core.test.cjs 检查绘制/填充/缩放尺寸/格式校验逻辑。

@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#15191f"><title>关卡工坊 · 画地为牢</title><link rel="stylesheet" href="style.css"></head>
+<body>
+<header><div class="brand"><span class="brand-mark" aria-hidden="true">▦</span><div><h1>关卡工坊</h1><p>画地为牢 / 2D 地图编辑器</p></div></div><div class="header-actions"><span id="save-status" role="status">本地草稿</span><button id="import">导入 JSON</button><button id="export" class="primary">导出地图</button><input id="file" type="file" accept=".json,application/json" hidden></div></header>
+<main><aside>
+<section><h2>砖块</h2><div class="tiles"><button class="tile active" data-tile="1" aria-pressed="true"><span class="swatch wall"></span><span>墙体<small>有碰撞</small></span><kbd>2</kbd></button><button class="tile" data-tile="0" aria-pressed="false"><span class="swatch air"></span><span>空气<small>清除砖块</small></span><kbd>1</kbd></button></div></section>
+<section><h2>绘制工具</h2><div class="tools"><button data-tool="brush" class="active" aria-pressed="true">画笔 <kbd>B</kbd></button><button data-tool="rect" aria-pressed="false">矩形 <kbd>R</kbd></button><button data-tool="fill" aria-pressed="false">填充 <kbd>F</kbd></button></div><p class="help">左键绘制，右键擦除。<br>空格拖动或中键拖动画布。</p></section>
+<section class="map-settings"><h2>地图设置</h2><label>地图名称<input id="name" maxlength="80" value="未命名关卡" autocomplete="off"></label><div class="dimensions"><label>宽度 / 格<input id="width" type="number" min="1" max="256" value="48"></label><label>高度 / 格<input id="height" type="number" min="1" max="256" value="24"></label></div><label>每格尺寸 / Unity 单位<input id="cellsize" type="number" min="0.25" max="4" step="0.25" value="1"></label><button id="resize" class="full">应用设置</button><p class="help">调整尺寸保留左下角内容。<br>原点位于左下角，向右 / 向上递增。</p></section>
+<section class="bottom-actions"><button id="sample">载入示例</button><button id="clear" class="subtle">清空地图</button></section>
+</aside>
+<div class="workspace"><div class="toolbar"><div class="history"><button id="undo" title="撤销 Ctrl+Z">撤销</button><button id="redo" title="重做 Ctrl+Shift+Z">重做</button></div><span id="map-summary">48 × 24</span><div class="view-controls"><label><input id="grid" type="checkbox" checked>网格</label><button id="zoom-out" aria-label="缩小">−</button><span id="zoom">100%</span><button id="zoom-in" aria-label="放大">＋</button><button id="fit">适应画布</button></div></div>
+<div id="viewport"><canvas id="canvas" tabindex="0" aria-label="地图绘制画布。选择工具后用鼠标绘制，右键擦除。"></canvas><div class="canvas-badge">左下角原点 · 仅空气 / 墙体</div></div>
+<footer><span id="cursor">坐标 —</span><span id="tile-count">墙体 0 格</span><span>滚轮缩放 · Ctrl+Z 撤销 · Ctrl+S 导出</span></footer></div>
+</main><div id="toast" role="status" aria-live="polite"></div>
+<dialog id="confirm"><form method="dialog"><h2 id="confirm-title">确认操作</h2><p id="confirm-message"></p><div><button value="cancel">取消</button><button value="ok" class="primary">确定</button></div></form></dialog>
+<script src="core.js"></script><script src="app.js"></script></body></html>

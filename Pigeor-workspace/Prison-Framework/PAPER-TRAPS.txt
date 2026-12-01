@@ -1,0 +1,40 @@
+纸片陷阱 测试版
+
+入口仍为 Assets/Prison/Scenes/GameMain.unity。
+当前配置见 Assets/Config/README.txt；Windows 构建使用 Prison > Build Demo Windows。
+
+布置：下方卡牌选择机关，移动鼠标到地图；绿框可放，红框显示无效原因。
+左键购买并布置，右键取消当前选择。出生点和出口受保护，墙体内部不能布置。
+铅笔 3 金币，黑洞 4 金币，橡皮落石 3 金币；双方钱包独立，只扣陷阱方金币。
+已有机关会保留到后续回合；角色方没有删除机关的入口。
+
+手操键：陷阱方 P1 时按 W，陷阱方 P2 时按上方向键。
+同一时刻仅能激活离角色中心最近的手操机关；高亮框与标签指示当前目标。
+最近的机关冷却或已经用过时，不会跳过它操作更远机关。
+
+铅笔
+安装在完整平面上，需要底部 3 格支撑；放置检测只需上方 6 格净空，不要求完整 9 格伸长空间。
+初始宽3高3，激活约0.12秒伸至宽3高9，约1.6秒缓慢收回，冷却2.4秒。
+收起和伸长状态均为危险体，接触会结束当前回合。
+
+黑洞
+可在空中布置，核心宽3高3，牵引范围为以核心为中心的9x9方形区域。
+持续牵引角色和动态 Rigidbody2D 物体（包括正在下落的橡皮）。
+固定墙体、支架和未释放的悬挂橡皮不会被移动。接触3x3核心致死。
+牵引加速度初值80，可在 Assets/Config/BlackHole.prefab 的牵引参数中调整。
+
+橡皮落石
+用户已确认橡皮为横向：顶部支架宽2高3，橡皮宽5高2；合计悬挂包围范围5x5。
+支架吸附顶面，橡皮在支架下方。按手操键释放，使用真实 Rigidbody2D 下落与碰撞。
+橡皮接触致死，支架本身不造成死亡。每回合仅释放一次；落地后仍危险。
+下一回合复位到支架下方，铅笔和其他状态也一起重置。
+
+资源
+Assets/Prison/Art/Traps/PencilSheet.png：透明 PNG，切分 PencilIdle / PencilExtended。
+Assets/Prison/Art/Traps/BlackHole.png：透明 PNG，切分 BlackHole。
+Assets/Prison/Art/Traps/EraserSheet.png：透明 PNG，切分 EraserSupport / EraserStone。
+图片通过内置 imagegen 编辑工具去绿幕，保留白纸边缘与手绘内容；未使用 CLI/API fallback。
+原始图片保存在 Tools/ArtSources，处理提示词在同目录 ART-PROCESSING.txt。
+Sprite 使用透明边界裁切，实际物理和显示尺寸由组件按格数统一设置。
+价格和参数位于 Assets/Prison/Configuration/Paper*.asset。
+Prison > Prepare Paper Traps 可重新建立示例资源，会恢复示例价格和机关默认值。

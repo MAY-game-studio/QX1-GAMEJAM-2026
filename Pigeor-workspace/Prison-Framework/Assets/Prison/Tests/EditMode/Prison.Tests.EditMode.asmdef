@@ -1,0 +1,15 @@
+{
+  "name": "Prison.Tests.EditMode",
+  "rootNamespace": "Prison.Tests",
+  "references": [
+    "Prison.Core",
+    "Prison.Runtime",
+    "Prison.Editor"
+  ],
+  "includePlatforms": [
+    "Editor"
+  ],
+  "optionalUnityReferences": [
+    "TestAssemblies"
+  ]
+}
