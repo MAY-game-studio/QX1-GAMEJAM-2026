@@ -17,6 +17,7 @@ namespace Prison.Runtime
         [InspectorName("中心相对安装点偏移（格）")] public Vector2 offset;
         public TrapArea(Vector2 size, Vector2 offset) { this.size = size; this.offset = offset; }
         public Rect At(Vector2 anchor) => new Rect(anchor + offset - size * .5f, size);
+        public bool IsEmpty => size==Vector2.zero && Finite(offset.x) && Finite(offset.y);
         public bool IsValid => size.x > 0 && size.y > 0 && Finite(size.x) && Finite(size.y) && Finite(offset.x) && Finite(offset.y);
         private static bool Finite(float v) => !float.IsNaN(v) && !float.IsInfinity(v);
     }
@@ -52,6 +53,22 @@ namespace Prison.Runtime
         [InspectorName("冷却时间"), Min(.1f)] public float cooldown = 1.8f;
         [InspectorName("牵引 / 推力"), Min(0)] public float force = 42;
         [InspectorName("作用距离"), Min(.1f)] public float range = 5;
+        [Header("双面胶与摆锤")]
+        [InspectorName("地面移速倍率"),Range(.05f,1)]public float slowMultiplier=.35f;
+        [InspectorName("最短绳长（挂点到本体中心）"),Min(.1f)]public float ropeMinLength=4;
+        [InspectorName("最长绳长（挂点到本体中心）"),Min(.1f)]public float ropeMaxLength=6;
+        [InspectorName("最大摆角"),Range(0,75)]public float swingAngle=35;
+        [InspectorName("完整摆动周期（秒）"),Min(.1f)]public float swingPeriod=2.6f;
+        [Header("方向与泡泡机关")]
+        [InspectorName("支持四向旋转")] public bool directional;
+        [InspectorName("喷口偏移（初始朝右）")] public Vector2 muzzleOffset=new Vector2(1.2f,0);
+        [InspectorName("泡泡发射间隔"),Min(.03f)] public float projectileInterval=2;
+        [InspectorName("泡泡速度"),Min(.1f)] public float projectileSpeed=8;
+        [InspectorName("泡泡存活时间"),Min(.01f)] public float projectileLifetime=2;
+        [InspectorName("泡泡半径"),Min(.05f)] public float bubbleRadius=.55f;
+        [InspectorName("困住角色时长"),Min(.01f)] public float captureDuration=1.25f;
+        [InspectorName("汽水持续喷射时间"),Min(.01f)] public float burstDuration=1.2f;
+
         // Retained only so old serialized assets can be migrated without losing their geometry.
         [HideInInspector] public Vector2 placementSize = Vector2.one;
         [HideInInspector] public Vector2 clearanceSize = Vector2.zero;

@@ -1,0 +1,20 @@
+第二关：麦田风车（2026-12-02）
+
+用户图1 CompositeReference.jpg：主菜单预览与构图参考，原图保留。
+用户图2 LayoutReference.jpg：地形布局参考，原图保留。
+用户图3 Background.jpg：运行时麦田手账背景，原图保留。
+
+TerrainAtlas.png：通过内置 image_gen 从图2整理的蓝色平台 / 深棕木平台透明图集。Unity中按左右两半裁切并以九宫格方式显示，不修改原始透明通道。旗帜复用第一关透明图集中的红旗。
+工具模式：Default built-in tool mode / edit；transparent_background=true。
+使用技能：C:/Users/lenovo/.codex/skills/.system/imagegen/SKILL.md
+
+最终资源：Assets/Prison/Art/Levels/SecondLevel/TerrainAtlas.png
+背景资源：Assets/Prison/Art/Levels/SecondLevel/Background.jpg
+运行时主题：Assets/Prison/Resources/LevelArt/NotebookWheat.prefab
+地图：Assets/Config/Maps/02-Wheat.json
+地形按用户参考图：不添加额外平台。
+出生点：左下地面(10,1.03)，终点：左上红旗中心(3.5,34.5)，终点框4×5。
+地图80×45；主平台按格子对齐，右侧主平台顶部18格。
+
+Prompt:
+Edit target: attached hand-drawn level terrain layout on cream lined notebook paper. Create ONE transparent sprite atlas with exactly TWO equal vertical cells side by side, generous empty transparent padding. LEFT cell: isolate a blue platform from the top-left of the reference, bright cyan crayon center and rough dark navy edges, a solid horizontal rectangular block, no flag. RIGHT cell: isolate a dark brown wooden platform from the middle of the reference, dark chocolate crayon border, warm brown diagonal hand-colored wood hatching, solid horizontal rectangle. Faithfully preserve the handmade crayon and paper texture inside each colored object, source palette and irregular drawn outlines. Remove ALL cream notebook paper and green ruling lines outside the colored rectangles. No scenery, no flag, no lettering, no shadow, no checkerboard. Both blocks are opaque inside, suitable for stretching as 2D terrain sprites. Keep the sprites entirely within their own equal halves; true transparent alpha everywhere else.

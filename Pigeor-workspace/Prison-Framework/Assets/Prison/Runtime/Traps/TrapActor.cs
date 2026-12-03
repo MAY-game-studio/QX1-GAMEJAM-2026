@@ -9,8 +9,10 @@ namespace Prison.Runtime
         protected Color restingColor;
         protected SpriteRenderer visual;
         public TrapDefinition Definition => definition;
+        public Vector2 Facing=>direction;
+        public bool IsAttemptRunning=>Running;
         public TrapCategory Category => definition.category;
-        public virtual Vector2 ControlPoint => definition == null ? (Vector2)transform.position : TrapPlacementService.BoundsFor(definition, transform.position, false).center;
+        public virtual Vector2 ControlPoint => definition == null ? (Vector2)transform.position : TrapPlacementService.BoundsFor(definition, transform.position, false,Facing).center;
         public virtual float CooldownRemaining => 0;
         public virtual string ControlStatus => CooldownRemaining > 0 ? "冷却 " + CooldownRemaining.ToString("0.0") + "s" : "可激活";
         public virtual void Initialize(TrapDefinition data, Vector2 facing)

@@ -11,7 +11,17 @@
     if (!Array.isArray(raw.tiles) || raw.tiles.length !== raw.width * raw.height) throw new Error('砖块数量与地图尺寸不一致');
     if (raw.tiles.some(v => v !== 0 && v !== 1)) throw new Error('砖块只支持 0（空气）和 1（墙体）');
     if (typeof raw.name !== 'string' || !raw.name.trim() || raw.name.length > 80) throw new Error('地图名称须为 1–80 个字符');
-    return { format: FORMAT, version: 1, name: raw.name.trim(), width: raw.width, height: raw.height, cellSize: raw.cellSize, tiles: raw.tiles.slice() };
+    const result = { format: FORMAT, version: 1, name: raw.name.trim(), width: raw.width, height: raw.height, cellSize: raw.cellSize, tiles: raw.tiles.slice() };
+    if (raw.level != null) {
+      const l = raw.level, w = raw.width * raw.cellSize, h = raw.height * raw.cellSize;
+      const vector = v => v && Number.isFinite(v.x) && Number.isFinite(v.y);
+      if (!vector(l.spawn) || l.spawn.x < 0 || l.spawn.x > w || l.spawn.y < 0 || l.spawn.y > h) throw new Error('地图出生点超出范围');
+      if (!vector(l.goalCenter) || !vector(l.goalSize) || l.goalSize.x <= 0 || l.goalSize.y <= 0 || l.goalCenter.x-l.goalSize.x/2 < 0 || l.goalCenter.x+l.goalSize.x/2 > w || l.goalCenter.y-l.goalSize.y/2 < 0 || l.goalCenter.y+l.goalSize.y/2 > h) throw new Error('地图终点范围无效');
+      if (!Number.isFinite(l.fallLimit) || !Number.isFinite(l.cameraHeadroom) || l.cameraHeadroom < 0 || l.cameraHeadroom > 32) throw new Error('地图镜头或坠落参数无效');
+      if (l.artwork != null && (typeof l.artwork !== 'string' || l.artwork.length > 80)) throw new Error('地图美术名称无效');
+      result.level = JSON.parse(JSON.stringify(l));
+    }
+    return result;
   }
   function create(width = 48, height = 24, name = '未命名关卡', cellSize = 1) {
     integer(width, 1, 256, '宽度'); integer(height, 1, 256, '高度');
@@ -43,7 +53,8 @@
   function resize(map, width, height) {
     const next = create(width, height, map.name, map.cellSize);
     for (let y = 0; y < Math.min(height, map.height); y++) for (let x = 0; x < Math.min(width, map.width); x++) next.tiles[y * width + x] = map.tiles[y * map.width + x];
-    return next;
+    if (map.level != null) next.level = JSON.parse(JSON.stringify(map.level));
+    return validate(next);
   }
   function sample() {
     const m = create(48, 24, '试验场');

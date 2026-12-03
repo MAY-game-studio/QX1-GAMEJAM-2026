@@ -23,13 +23,15 @@ namespace Prison.Editor
             Directory.CreateDirectory("Assets/Config");AssetDatabase.Refresh();
             if(!File.Exists("Assets/Config/map.json"))File.Copy(Root+"/Maps/Demo80x45.json","Assets/Config/map.json");
             ConfigMapFile.Load();
-            var entries=new TrapConfig[3];
-            for(int i=0;i<3;i++)entries[i]=PrepareTrap(Ids[i],Names[i]);
+            var entries=new System.Collections.Generic.List<TrapConfig>();
+            for(int i=0;i<3;i++)entries.Add(PrepareTrap(Ids[i],Names[i]));
+            foreach(var guid in AssetDatabase.FindAssets("t:Prefab",new[]{"Assets/Config"}))
+            {var root=AssetDatabase.LoadAssetAtPath<GameObject>(AssetDatabase.GUIDToAssetPath(guid));var extra=root.GetComponent<TrapConfig>();if(extra!=null&&!entries.Contains(extra))entries.Add(extra);}
             var player=PreparePlayer();
             var original=EditorSceneManager.GetActiveScene().path;
             var main=EditorSceneManager.OpenScene(Root+"/Scenes/GameMain.unity");
             var bootstrap=UnityEngine.Object.FindObjectOfType<GameBootstrap>();
-            bootstrap.InitializeConfiguration(player,entries);EditorUtility.SetDirty(bootstrap);EditorSceneManager.SaveScene(main);
+            bootstrap.InitializeConfiguration(player,entries.ToArray());EditorUtility.SetDirty(bootstrap);EditorSceneManager.SaveScene(main);
             var arenaScene=EditorSceneManager.OpenScene(Root+"/Scenes/DemoArena.unity");
             foreach(var old in UnityEngine.Object.FindObjectsOfType<TileMapRoot>())UnityEngine.Object.DestroyImmediate(old.gameObject);
             var arena=UnityEngine.Object.FindObjectOfType<ArenaController>();
@@ -109,7 +111,7 @@ namespace Prison.Editor
         }
         public static void Validate()
         {
-            string[] paths={"Player","Pencil","BlackHole","Eraser"};
+            string[] paths={"Player","Pencil","BlackHole","Eraser","BubbleGun","SodaBottle","AdhesiveTape","TapePendulum"};
             foreach(var name in paths)
             {
                 var root=AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Config/"+name+".prefab");
@@ -118,8 +120,8 @@ namespace Prison.Editor
                 if(missing!=0)throw new InvalidOperationException("Missing script on "+name);
                 var trap=root.GetComponent<TrapConfig>();if(trap!=null&&(trap.legacyDefinition!=null||trap.parameters.prefab==null))throw new InvalidOperationException("Invalid inline trap parameters "+name);
             }
-            ConfigMapFile.Load();Directory.CreateDirectory("TestResults");File.WriteAllText("TestResults/config-cleanup-validation.txt","PASS: four inline parameter prefabs; map.json ready; legacy config archived. "+DateTime.Now.ToString("s"));
-            Debug.Log("CONFIG_CLEANUP_PASS: Player + 3 traps + map.json.");
+            ConfigMapFile.Load();Directory.CreateDirectory("TestResults");File.WriteAllText("TestResults/config-cleanup-validation.txt","PASS: eight inline parameter prefabs; map.json ready; legacy config archived. "+DateTime.Now.ToString("s"));
+            Debug.Log("CONFIG_CLEANUP_PASS: Player + 7 traps + map.json.");
         }
     }
     public sealed class ConfigMapBuildExport:IPostprocessBuildWithReport
@@ -128,6 +130,12 @@ namespace Prison.Editor
         public void OnPostprocessBuild(BuildReport report)
         {
             ConfigMapFile.Load();var directory=Path.Combine(Path.GetDirectoryName(report.summary.outputPath),"Config");Directory.CreateDirectory(directory);File.Copy("Assets/Config/map.json",Path.Combine(directory,"map.json"),true);
+            var source="Assets/Config/Maps";var destination=Path.Combine(directory,"Maps");
+            if(Directory.Exists(source))
+            {
+                Directory.CreateDirectory(destination);
+                foreach(var file in Directory.GetFiles(source,"*.json")){ConfigMapFile.Load(file);File.Copy(file,Path.Combine(destination,Path.GetFileName(file)),true);}
+            }
         }
     }
 }

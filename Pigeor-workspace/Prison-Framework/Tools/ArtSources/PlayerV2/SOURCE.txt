@@ -1,0 +1,21 @@
+角色素材采用用户更新的 player(2).zip。
+来源：C:/Users/lenovo/xwechat_files/wxid_35rsw23akk9u22_5d02/msg/file/2026-12/player(2).zip
+SHA256：c420d04c77f4811ef2c8d4e29b3ed7f3823f39f4b1636f3a9782eb57838c939a
+
+待机5帧、跑步5帧、跳跃1帧、蹲下4帧、眩晕4帧、死亡15帧，共34帧。
+以图集为完整帧序列，单帧文件缺失的蹲下第4帧、死亡后续帧均已从图集接入。
+
+原始文件映射：
+player_wait/wait_player-Sheet.png -> Assets/Prison/Art/PlayerV2/Idle.png
+player_run/run_player-Sheet.png -> Assets/Prison/Art/PlayerV2/Run.png
+player_crouch/crouch_player_sheet.png -> Assets/Prison/Art/PlayerV2/Crouch.png
+player_dizzy/dizzy_player-Sheet.png -> Assets/Prison/Art/PlayerV2/Dizzy.png
+jump_player.png -> Assets/Prison/Art/PlayerV2/Jump.png
+player_die/die_player-Sheet.png -> 原始大图 DieSheet.png + Assets/Prison/Art/PlayerV2/Die/Die0..14.png
+
+超宽死亡图集56700x1890超出Unity直接读取能力，通过SplitDeathSheet.ps1按3780x1890原网格无损拆帧；原始像素和Alpha保留。其余图集直接由Unity Sprite Importer切片。
+所有切片以统一脚底锚点注册；死亡图集采用该组首帧的脚底坐标，保留原素材倒地时的位移。Unity纹理缩放使用源像素切片坐标，保证完整轮廓及显示尺寸。
+
+Animator：Assets/Prison/Animations/Player/Player.controller
+角色表现Prefab：Assets/Prison/Prefabs/RunnerCharacter.prefab
+驱动脚本：RunnerAnimationView，接入角色移动、泡泡捕获、失败和回合切换。

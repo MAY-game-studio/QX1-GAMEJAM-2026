@@ -113,10 +113,10 @@ TextureImporter:
       name: BlackHole
       rect:
         serializedVersion: 2
-        x: 242
-        y: 229
-        width: 755
-        height: 752
+        x: 171
+        y: 137
+        width: 956
+        height: 964
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}

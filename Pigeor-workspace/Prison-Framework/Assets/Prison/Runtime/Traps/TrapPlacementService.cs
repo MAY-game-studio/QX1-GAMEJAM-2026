@@ -6,13 +6,16 @@ namespace Prison.Runtime
     {
         private readonly List<TrapActor> actors = new List<TrapActor>();
         public IReadOnlyList<TrapActor> Actors => actors;
-        public static Rect BoundsFor(TrapDefinition definition,Vector2 anchor,bool clearance)
+        public static Rect BoundsFor(TrapDefinition definition,Vector2 anchor,bool clearance,Vector2? facing=null)
         {
-            return clearance ? PlacementBounds(definition,anchor) : FootprintBounds(definition,anchor);
+            return clearance ? PlacementBounds(definition,anchor,facing) : FootprintBounds(definition,anchor,facing);
         }
-        public static Rect PlacementBounds(TrapDefinition definition,Vector2 anchor)=>definition.placementArea.At(anchor);
-        public static Rect FootprintBounds(TrapDefinition definition,Vector2 anchor)=>definition.footprintArea.At(anchor);
-        public static Rect CollisionBounds(TrapDefinition definition,Vector2 anchor)=>definition.collisionArea.At(anchor);
+        private static Rect AreaBounds(TrapDefinition definition,TrapArea area,Vector2 anchor,Vector2? facing)=>definition.directional?TrapOrientation.Bounds(area,anchor,facing??Vector2.right):area.At(anchor);
+        private static Rect IncludeSwing(TrapDefinition definition,Vector2 anchor,Rect area)
+        {if(!(definition.prefab is TapePendulumTrap))return area;var swing=TapePendulumTrap.SweepBounds(definition,anchor);return Rect.MinMaxRect(Mathf.Min(area.xMin,swing.xMin),Mathf.Min(area.yMin,swing.yMin),Mathf.Max(area.xMax,swing.xMax),Mathf.Max(area.yMax,swing.yMax));}
+        public static Rect PlacementBounds(TrapDefinition definition,Vector2 anchor,Vector2? facing=null)=>IncludeSwing(definition,anchor,AreaBounds(definition,definition.placementArea,anchor,facing));
+        public static Rect FootprintBounds(TrapDefinition definition,Vector2 anchor,Vector2? facing=null)=>IncludeSwing(definition,anchor,AreaBounds(definition,definition.footprintArea,anchor,facing));
+        public static Rect CollisionBounds(TrapDefinition definition,Vector2 anchor,Vector2? facing=null)=>AreaBounds(definition,definition.collisionArea,anchor,facing);
         public static Vector2 SurfaceNormal(TrapPlacementKind kind)
         {
             switch(kind)
@@ -28,6 +31,7 @@ namespace Prison.Runtime
         {
             anchor=new Vector2(Mathf.Round(cursor.x*2)/2,Mathf.Round(cursor.y*2)/2);reason="";
             if(definition==null){reason="未选择陷阱";return false;}
+            if(definition.prefab is TapePendulumTrap)return TapePendulumTrap.TrySupport(definition,anchor,out _,out _,out reason);
             if(definition.placement==TrapPlacementKind.Free)return true;
             var normal=SurfaceNormal(definition.placement);
             var hit=Physics2D.Raycast(anchor+normal*.9f,-normal,1.8f,1<<9);
@@ -35,13 +39,15 @@ namespace Prison.Runtime
             {reason="请靠近要求的地面、天花板或墙面安装";return false;}
             anchor=hit.point;return true;
         }
-        public bool CanPlace(TrapDefinition definition,Vector2 point,float spacing,float manualSpacing,out string reason)
+        public bool CanPlace(TrapDefinition definition,Vector2 point,float spacing,float manualSpacing,out string reason,Vector2? facing=null)
         {
             reason="";
             if(definition==null||definition.prefab==null){reason="陷阱资源未就绪";return false;}
-            if(!definition.collisionArea.IsValid||!definition.placementArea.IsValid||!definition.footprintArea.IsValid)
+            bool collisionValid=definition.collisionArea.IsValid||(definition.prefab is AdhesiveTapeTrap&&definition.collisionArea.IsEmpty);
+            if(!collisionValid||!definition.placementArea.IsValid||!definition.footprintArea.IsValid)
             {reason="陷阱范围配置无效：宽高须为正数";return false;}
-            var rest=BoundsFor(definition,point,false);var clearance=BoundsFor(definition,point,true);
+            if(definition.prefab is TapePendulumTrap&&!TapePendulumTrap.TrySupport(definition,point,out _,out _,out reason))return false;
+            var rest=BoundsFor(definition,point,false,facing);var clearance=BoundsFor(definition,point,true,facing);
             if(definition.placement!=TrapPlacementKind.Free)
             {
                 var normal=SurfaceNormal(definition.placement);
@@ -68,7 +74,7 @@ namespace Prison.Runtime
             foreach(var actor in actors)
             {
                 if(actor==null)continue;
-                if(clearance.Overlaps(FootprintBounds(actor.Definition,actor.transform.position)))
+                if(clearance.Overlaps(FootprintBounds(actor.Definition,actor.transform.position,actor.Facing)))
                 {reason="摆放判定框与已有陷阱的占地面积重叠";return false;}
                 if(definition.category==TrapCategory.Manual&&actor.Category==TrapCategory.Manual&&Vector2.Distance(rest.center,actor.ControlPoint)<manualSpacing)
                 {reason="手操陷阱间距至少 "+manualSpacing.ToString("0.0")+" 格";return false;}
@@ -90,7 +96,7 @@ namespace Prison.Runtime
         }
         public TrapActor Place(TrapDefinition definition,Vector2 point,Vector2 direction,GameConfig config)
         {
-            if(!CanPlace(definition,point,config.placementSpacing,config.manualSpacing,out _))return null;
+            if(!CanPlace(definition,point,config.placementSpacing,config.manualSpacing,out _,direction))return null;
             var actor=Instantiate(definition.prefab,point,Quaternion.identity,transform);actor.name=definition.displayName;
             actor.Initialize(definition,direction);actors.Add(actor);return actor;
         }
@@ -102,6 +108,10 @@ namespace Prison.Runtime
         }
         public bool ActivateNearest(Vector2 point){var nearest=NearestManual(point);return nearest!=null&&nearest.Activate();}
         public void ResetAttempt(){foreach(var actor in actors)if(actor!=null)actor.ResetAttempt();}
+        public TrapActor TrapAt(Vector2 point)
+        {for(int i=actors.Count-1;i>=0;i--){var actor=actors[i];if(actor!=null&&FootprintBounds(actor.Definition,actor.transform.position,actor.Facing).Contains(point))return actor;}return null;}
+        public bool Remove(TrapActor actor)
+        {if(actor==null||!actors.Remove(actor))return false;actor.gameObject.SetActive(false);Destroy(actor.gameObject);return true;}
         public bool RemoveNearest(Vector2 point)
         {
             for(int i=actors.Count-1;i>=0;i--){if(actors[i]==null||Vector2.Distance(point,actors[i].ControlPoint)>1)continue;var actor=actors[i];actors.RemoveAt(i);Destroy(actor.gameObject);return true;}return false;

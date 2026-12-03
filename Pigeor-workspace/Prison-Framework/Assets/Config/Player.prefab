@@ -48,10 +48,12 @@ MonoBehaviour:
     standingSize: {x: 2, y: 3}
     crouchingSize: {x: 2, y: 2}
     runSpeed: 20
+    crouchSpeed: 4
     acceleration: 80
     releaseDeceleration: 80
     crouchBraking: 45
     airAcceleration: 22
+    airTurnAcceleration: 90
     gravity: 64
     fallGravityMultiplier: 1.6
     minJumpHeight: 5
@@ -60,6 +62,9 @@ MonoBehaviour:
     startingCoins: 2
     roundIncome: 3
     goalScore: 1
+    resultDuration: 4
+    buildDuration: 60
+    correctionTapeCost: 5
     refreshCost: 2
     shopSlots: 3
     manualSpacing: 4.5

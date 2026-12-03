@@ -62,8 +62,7 @@ MonoBehaviour:
     supportWidth: 3
     supportHeight: 3
     icon: {fileID: 4080244303905415404, guid: f0fa32b215abf6049832e4b47f6c9e43, type: 3}
-    description: "\u94C5\u7B14\uFF1A\u5E73\u9762\u653E\u7F6E\uFF0C\u9700 6 \u683C\u51C0\u7A7A\uFF1B3\xD73
-      \u4F38\u957F\u81F3\u6700\u5927 3\xD79\uFF0C\u7F13\u6162\u6536\u56DE\uFF0C\u63A5\u89E6\u81F4\u6B7B\u3002"
+    description: "铅笔：贴地放置，需6格净空；激活后伸长再收回，接触致死。"
     extendedHeight: 9
     retractTime: 0.8
     influenceSize: {x: 9, y: 9}

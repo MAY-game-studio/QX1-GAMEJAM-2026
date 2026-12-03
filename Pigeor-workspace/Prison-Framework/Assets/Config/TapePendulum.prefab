@@ -1,0 +1,89 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1 &3554748139647865421
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1772341646943884342}
+  - component: {fileID: 8606379644334786409}
+  m_Layer: 0
+  m_Name: TapePendulum
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1772341646943884342
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3554748139647865421}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &8606379644334786409
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3554748139647865421}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 13bd2f1bf28e4ebbadfaec4e54155799, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  parameters:
+    displayName: "\u80F6\u5E26\u6446\u9524"
+    category: 1
+    prefab: {fileID: 1235242600733140863, guid: f98b0bcb445397b49bb7a9105b8cfb88, type: 3}
+    cost: 4
+    collisionArea:
+      size: {x: 3, y: 3}
+      offset: {x: 0, y: 0}
+    placementArea:
+      size: {x: 3, y: 3}
+      offset: {x: 0, y: 0}
+    footprintArea:
+      size: {x: 3, y: 3}
+      offset: {x: 0, y: 0}
+    placement: 0
+    supportWidth: 0.4
+    supportHeight: 3
+    icon: {fileID: -8806510071090780332, guid: 2063d76fd576a2c41939a0789c424dab, type: 3}
+    description: "\u60AC\u6302\u5728\u5929\u82B1\u677F\u4E0B\uFF0C\u81EA\u52A8\u5FAA\u73AF\u6446\u52A8\uFF0C\u78B0\u5230\u89D2\u8272\u5373\u5931\u8D25\u3002"
+    extendedHeight: 9
+    retractTime: 1.6
+    influenceSize: {x: 9, y: 9}
+    fallAcceleration: 48
+    radius: 2
+    senseRadius: 2.4
+    delay: 0.9
+    cooldown: 1.8
+    force: 42
+    range: 5
+    slowMultiplier: 0.35
+    ropeMinLength: 4
+    ropeMaxLength: 6
+    swingAngle: 35
+    swingPeriod: 2.6
+    directional: 0
+    muzzleOffset: {x: 1.2, y: 0}
+    projectileInterval: 2
+    projectileSpeed: 8
+    projectileLifetime: 2
+    bubbleRadius: 0.55
+    captureDuration: 1.25
+    burstDuration: 1.2
+  legacyDefinition: {fileID: 0}

@@ -113,10 +113,10 @@ TextureImporter:
       name: EraserSupport
       rect:
         serializedVersion: 2
-        x: 503
-        y: 531
-        width: 475
-        height: 465
+        x: 209
+        y: 764
+        width: 657
+        height: 549
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -134,10 +134,10 @@ TextureImporter:
       name: EraserStone
       rect:
         serializedVersion: 2
-        x: 373
-        y: 46
-        width: 745
-        height: 303
+        x: 120
+        y: 148
+        width: 815
+        height: 370
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}

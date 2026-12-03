@@ -32,5 +32,11 @@ namespace Prison.Tests
         }
         [Test] public void EmptyMapCreatesNoWallRectangles()
         { Assert.IsEmpty(Data(2, 2, new[] { 0, 0, 0, 0 }).MergeWalls()); }
+        [Test]public void OptionalLevelMetadataRoundTripsAndRejectsOutOfBoundsMarkers()
+        {
+            var map=Data(8,8,new int[64]);map.level=new MapLevelInfo{id="test",artwork="NotebookSakura",spawn=new Vector2(1,1),goalCenter=new Vector2(6,6),goalSize=new Vector2(2,2),verticalCamera=true};
+            var copy=TileMapData.Parse(JsonUtility.ToJson(map));Assert.AreEqual(map.level.spawn,copy.level.spawn);Assert.AreEqual(map.level.artwork,copy.level.artwork);Assert.IsTrue(copy.level.verticalCamera);
+            copy.level.goalCenter=new Vector2(8,8);Assert.Throws<ArgumentException>(()=>copy.Validate());copy.level.goalCenter=new Vector2(6,6);copy.level.spawn=new Vector2(-1,0);Assert.Throws<ArgumentException>(()=>copy.Validate());
+        }
     }
 }

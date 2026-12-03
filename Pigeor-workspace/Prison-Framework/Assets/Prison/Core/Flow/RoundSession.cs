@@ -17,6 +17,7 @@ namespace Prison.Core
         { Runner = runner; Outcome = outcome; Seconds = Math.Max(0, seconds); }
         public int Runner { get; }
         public AttemptOutcome Outcome { get; }
+        public int Winner => Outcome == AttemptOutcome.Arrived ? Runner : 3 - Runner;
         public float Seconds { get; }
     }
 

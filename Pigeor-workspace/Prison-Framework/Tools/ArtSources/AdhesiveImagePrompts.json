@@ -1,0 +1,12 @@
+[
+  {
+    "key": "adhesive_cutout",
+    "path": "C:/Users/lenovo/AppData/Local/Temp/codex-clipboard-b7e3f5db-f061-42c2-935e-daf5680d6160.jpg",
+    "prompt": "Use case: background-extraction. Edit target: the supplied photograph of a hand-drawn double-sided adhesive tape strip. Remove ONLY the green screen background and green edge contamination. Preserve exactly the original pale yellow tape, blue outlines, curled blue end, paper texture, uneven hand-cut silhouette, original orientation and proportions. Isolate the single tape strip as a clean 2D Unity sprite, centered with modest transparent padding. Genuine transparent alpha background, including around the curled end. No redraw, no added objects, no shadow, no text, no checkerboard printed into the image."
+  },
+  {
+    "key": "pendulum_cutout",
+    "path": "C:/Users/lenovo/AppData/Local/Temp/codex-clipboard-3198ea4c-1831-429a-9107-b1fc4dcbe170.jpg",
+    "prompt": "Use case: background-extraction. Edit target: the supplied hand-drawn blue tape roll on a white paper cutout. Remove ONLY the green background and green fringe outside the paper silhouette. Preserve the blue concentric tape rings, small colorful stars, black ink marks at the top, white paper backing, paper texture, hand-cut gray edge, exact original orientation and proportions. Keep the white paper interior opaque, including the pale center of the tape roll. Isolate one sprite centered with modest transparent padding. Genuine transparent alpha background. No redraw, no extra rope or objects, no shadow, no text, no checkerboard printed into the image."
+  }
+]

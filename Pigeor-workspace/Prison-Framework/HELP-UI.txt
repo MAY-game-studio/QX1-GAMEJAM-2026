@@ -1,0 +1,12 @@
+主菜单帮助界面
+
+入口：主菜单“帮助”。按草图保留中央纸页、底部三角翻页、右侧铅笔，以及下方角色与对话气泡。角色暂用简单几何形状占位。
+操作：鼠标点击上一页／下一页／返回主菜单；A、D 或左右箭头翻页，J、空格前进，Esc返回。末页“完成”返回主菜单。
+教学文字：Assets/Prison/Resources/Menu/HelpPages.json。pages数组控制页数与内容，重新运行后读取；不新增参数Prefab。
+后续图片：把教学图片导入任意 Resources 子目录，在对应页 illustration 填不含扩展名的 Resources 相对路径，例如 Menu/Help/Movement。图片会替换中央的两栏教学内容，标题、翻页与下方对话仍保留。
+动态数值：正文和对话支持 {BuildSeconds}、{TapeCost}、{RefreshCost}、{GoalScore}、{RoundIncome}，运行时读取当前玩家参数配置。
+界面逻辑：Assets/Prison/Runtime/Presentation/NotebookHelpMenu.cs；从 NotebookMenu 的帮助按钮进入，退出不会改变地图选择或开始新对局。
+
+开局教学（2026-12-03）
+每次启动游戏后，第一次点击开始游戏会先翻页进入教学。末页“进入游戏”后随机选取有效地图并进入布置。教学中返回主菜单不视为完成，下次点击开始仍先教学。
+本次启动完成教学后，再从主菜单开始会直接随机开局。退出并重新打开游戏（编辑器停止后再次Play）会重新播放教学；不写入永久已读设置。主菜单单独打开帮助只阅读内容，末页返回首页，不启动游戏。

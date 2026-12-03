@@ -1,0 +1,17 @@
+第一关图片与生成记录（2026-12-02）
+
+图1 LayoutReference.jpg：用户提供的手绘地形布局。
+图2 Background.jpg：用户提供的樱花手账背景，原图保留。
+图3 CompositeReference.jpg：用户提供的合成构图参考，原图保留。
+运行时背景使用图2；地形由 map.json 合并墙格生成。
+TerrainAtlas.png：通过内置 image_gen 编辑模式从图1整理的透明草地块、木块、旗帜图集。保留内置输出的透明通道，Unity只裁切Sprite，不重画源图。
+工具模式：Default built-in tool mode / edit；transparent_background=true。
+使用技能：C:/Users/lenovo/.codex/skills/.system/imagegen/SKILL.md
+
+Prompt:
+Use case: background-extraction / game sprite atlas. Edit target: the attached hand-drawn level layout on cream lined paper. Produce ONE transparent sprite atlas with EXACTLY THREE equal vertical cells, arranged side-by-side, each object centered with generous transparent padding. LEFT CELL: a solid rectangular green terrain block, sampled faithfully from the green crayon grass/earth at the bottom of the reference, irregular dark green crayon outline, lighter olive top, rough hand-colored paper/crayon texture. MIDDLE CELL: the isolated small horizontal brown wooden platform from the center of the reference, brown crayon outline with original diagonal wood hatching, rectangular with softly uneven edges. RIGHT CELL: only the red triangular flag and its black pole from the top-left reference, no brown platform underneath. Preserve the handmade crayon aesthetic and source colors. Remove ALL cream paper and green notebook lines outside each colored object. Actual transparent alpha background, no checkerboard, no shadows, no labels, no new scene, no tree. All three sprites separate, no overlap across the one-third cell boundaries. The green and brown blocks must have a solid colored center suitable for stretching as 2D terrain.
+
+最终美术目录：Assets/Prison/Art/Levels/FirstLevel/
+运行时主题：Assets/Prison/Resources/LevelArt/NotebookSakura.prefab
+地图：Assets/Config/map.json
+地形按用户参考图：不添加额外平台。

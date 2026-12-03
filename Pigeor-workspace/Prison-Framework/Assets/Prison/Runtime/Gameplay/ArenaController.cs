@@ -32,6 +32,8 @@ namespace Prison.Runtime
             runtimeMap=ScriptableObject.CreateInstance<TileMapAsset>();runtimeMap.data=game.CurrentMap;
             level=ScriptableObject.CreateInstance<LevelDefinition>();level.map=runtimeMap;level.displayName=runtimeMap.data.name;
             level.spawn=game.Config.spawn;level.goalCenter=game.Config.goalCenter;level.goalSize=game.Config.goalSize;level.fallLimit=game.Config.fallLimit;
+            var info=runtimeMap.data.level;
+            if(info!=null){level.spawn=info.spawn;level.goalCenter=info.goalCenter;level.goalSize=info.goalSize;level.fallLimit=info.fallLimit;}
             var geometry=TileMapGeometry.Generate(runtimeMap,terrainSprite,Vector2.zero);
             foreach(var renderer in geometry.GetComponentsInChildren<SpriteRenderer>())renderer.color=new Color(.28f,.36f,.45f);
             if(goal!=null)
@@ -39,9 +41,14 @@ namespace Prison.Runtime
                 goal.transform.position=level.goalCenter;goal.GetComponent<BoxCollider2D>().size=level.goalSize;
                 var visual=goal.transform.Find("Finish Gate");if(visual!=null)visual.localScale=new Vector3(level.goalSize.x,level.goalSize.y,1);
             }
-            foreach(var camera in FindObjectsOfType<MapCamera>())camera.mapSize=new Vector2(runtimeMap.data.width*runtimeMap.data.cellSize,runtimeMap.data.height*runtimeMap.data.cellSize);
+            foreach(var camera in FindObjectsOfType<MapCamera>())camera.Configure(runtimeMap.data,runner);
             var startMarker=GameObject.Find("起点");if(startMarker!=null)startMarker.transform.position=level.spawn+Vector2.up*6;
             var endMarker=GameObject.Find("终点");if(endMarker!=null)endMarker.transform.position=level.goalCenter+Vector2.up*5;
+            if(info!=null&&!string.IsNullOrEmpty(info.artwork))
+            {
+                var art=Resources.Load<GameObject>("LevelArt/"+info.artwork);
+                if(art!=null){var theme=Instantiate(art,geometry.transform).GetComponent<LevelArtTheme>();theme.Apply(geometry,runtimeMap.data,goal);if(endMarker!=null)endMarker.SetActive(false);}
+            }
             Physics2D.SyncTransforms();runner.ConfigureDimensions(game.Config);
             subscription = game.Events.Subscribe<PhaseChanged>(OnPhase);
             game.AttachArena(this); OnPhase(new PhaseChanged(game.Session.Phase));

@@ -62,7 +62,7 @@ MonoBehaviour:
     supportWidth: 1
     supportHeight: 3
     icon: {fileID: -7686692139785606271, guid: 7722c2aa53a06cc438d68cfadee0ab26, type: 3}
-    description: "\u9ED1\u6D1E\uFF1A3\xD73\uFF0C\u6301\u7EED\u7275\u5F15 9\xD79 \u533A\u57DF\u5185\u7684\u52A8\u6001\u7269\u4F53\uFF1B\u63A5\u89E6\u6838\u5FC3\u81F4\u6B7B\u3002"
+    description: "黑洞：仅牵引范围内的角色和动态物体，接触中心不致死；吸力可在配置中即时调试。"
     extendedHeight: 9
     retractTime: 1.6
     influenceSize: {x: 9, y: 9}
@@ -73,4 +73,12 @@ MonoBehaviour:
     cooldown: 1.8
     force: 80
     range: 5
+    directional: 0
+    muzzleOffset: {x: 1.2, y: 0}
+    projectileInterval: 2
+    projectileSpeed: 8
+    projectileLifetime: 2
+    bubbleRadius: 0.55
+    captureDuration: 1.25
+    burstDuration: 1.2
   legacyDefinition: {fileID: 0}

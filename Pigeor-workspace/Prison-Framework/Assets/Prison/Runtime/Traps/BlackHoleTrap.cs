@@ -10,7 +10,7 @@ namespace Prison.Runtime
         {
             base.ResetAttempt();
             var box=GetComponent<BoxCollider2D>();
-            if(box!=null){box.size=definition.collisionArea.size;box.offset=definition.collisionArea.offset;}
+            if(box!=null){box.size=definition.collisionArea.size;box.offset=definition.collisionArea.offset;box.isTrigger=true;}
             if(visual!=null)SizeGraphic(visual,definition.collisionArea.offset,definition.collisionArea.size);
         }
         private void FixedUpdate()
@@ -24,12 +24,11 @@ namespace Prison.Runtime
                 var body=nearby[i].attachedRigidbody;
                 if(body==null||!body.simulated||body.bodyType!=RigidbodyType2D.Dynamic||!affected.Add(body))continue;
                 Vector2 delta=bounds.center-body.worldCenterOfMass;
-                Vector2 acceleration=delta.normalized*definition.force;
+                Vector2 acceleration=delta.normalized*Mathf.Max(0,definition.force);
                 var runner=body.GetComponent<RunnerMotor>();
-                if(runner!=null)runner.ApplyWind(acceleration);
+                if(runner!=null)runner.ApplyAttraction(acceleration);
                 else body.AddForce(acceleration*body.mass);
             }
-            KillInBox(bounds.center,bounds.size);
         }
         protected override void OnDrawGizmosSelected()
         { if(definition!=null){Gizmos.color=new Color(.7f,.3f,1,.8f);Gizmos.DrawWireCube(definition.collisionArea.At(transform.position).center,definition.influenceSize);} }

@@ -169,6 +169,10 @@ MonoBehaviour:
   - {fileID: 951646758878797509, guid: cc045fc717f1dd24089803e0446a8998, type: 3}
   - {fileID: 4387746628614879829, guid: 0be016cdd16a051409f8cc3094fec723, type: 3}
   - {fileID: 6633697275825124515, guid: d929ddee25be9714a9ab598a1aeb465f, type: 3}
+  - {fileID: 7734915779381205187, guid: c59de3bb6b340424d893db9a682bace9, type: 3}
+  - {fileID: 8470251778617750559, guid: 98c0c32283e59d941a54ec5827578381, type: 3}
+  - {fileID: 62823879548548653, guid: 606f7d6aec89aca40815a327825664fb, type: 3}
+  - {fileID: 8606379644334786409, guid: a7411afb57853ee408b6a8aabf28828e, type: 3}
 --- !u!4 &929813584
 Transform:
   m_ObjectHideFlags: 0

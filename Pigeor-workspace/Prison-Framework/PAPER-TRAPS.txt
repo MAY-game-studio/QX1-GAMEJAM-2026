@@ -1,5 +1,7 @@
 纸片陷阱 测试版
 
+当前包含铅笔、黑洞、橡皮落石、泡泡枪和汽水瓶。泡泡机关方向与测试参数见 Assets/Config/README.txt。
+
 入口仍为 Assets/Prison/Scenes/GameMain.unity。
 当前配置见 Assets/Config/README.txt；Windows 构建使用 Prison > Build Demo Windows。
 
@@ -20,7 +22,7 @@
 黑洞
 可在空中布置，核心宽3高3，牵引范围为以核心为中心的9x9方形区域。
 持续牵引角色和动态 Rigidbody2D 物体（包括正在下落的橡皮）。
-固定墙体、支架和未释放的悬挂橡皮不会被移动。接触3x3核心致死。
+固定墙体、支架和未释放的悬挂橡皮不会被移动。接触3x3中心不致死，仅产生牵引。
 牵引加速度初值80，可在 Assets/Config/BlackHole.prefab 的牵引参数中调整。
 
 橡皮落石
@@ -38,3 +40,5 @@ Assets/Prison/Art/Traps/EraserSheet.png：透明 PNG，切分 EraserSupport / Er
 Sprite 使用透明边界裁切，实际物理和显示尺寸由组件按格数统一设置。
 价格和参数位于 Assets/Prison/Configuration/Paper*.asset。
 Prison > Prepare Paper Traps 可重新建立示例资源，会恢复示例价格和机关默认值。
+
+吸力与牵引范围可在 Assets/Config/BlackHole.prefab 的中文 Inspector 中于 Play 时即时调试。

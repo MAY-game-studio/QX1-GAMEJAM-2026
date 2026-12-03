@@ -14,7 +14,7 @@ namespace Prison.Tests
         private TrapDefinition customDefinition;
         [UnitySetUp]public IEnumerator Setup()
         {
-            yield return SceneManager.LoadSceneAsync("GameMain");yield return null;game=GameBootstrap.Instance;game.OpenSandbox();
+            yield return SceneManager.LoadSceneAsync("GameMain");yield return null;game=GameBootstrap.Instance;game.OpenSandbox(TestMapPath.MovementArena);
             float deadline=Time.realtimeSinceStartup+10;
             while((game.Scenes.IsLoading||game.Arena==null)&&Time.realtimeSinceStartup<deadline)yield return null;
             Assert.NotNull(game.Arena);game.UseInput(new TestLocalInput());
@@ -98,12 +98,30 @@ namespace Prison.Tests
             for(int i=0;i<6;i++)yield return new WaitForFixedUpdate();
             Assert.Greater(game.Arena.Runner.Velocity.x,.2f);Assert.Less(rb.velocity.x,-.2f);Assert.IsTrue(game.Session.IsRunning);
         }
-        [UnityTest]public IEnumerator BlackHoleDoesNotPullOutsideRangeAndCoreContactKills()
+        [UnityTest]public IEnumerator BlackHoleDoesNotPullOutsideRangeAndCoreContactIsSafe()
         {
             Place<BlackHoleTrap>(1,new Vector2(40,26));Start();crate=new GameObject("Outside object");crate.transform.position=new Vector2(48,26);var rb=crate.AddComponent<Rigidbody2D>();rb.gravityScale=0;crate.AddComponent<BoxCollider2D>().size=Vector2.one*.4f;
             for(int i=0;i<6;i++)yield return new WaitForFixedUpdate();Assert.That(rb.velocity.x,Is.EqualTo(0).Within(.001f));
             game.Arena.Runner.ResetRunner(new Vector2(40,24));for(int i=0;i<6&&game.Session.IsRunning;i++)yield return new WaitForFixedUpdate();
-            Assert.AreEqual(AttemptOutcome.TrapHit,game.Session.LastResult.Value.Outcome);
+            Assert.IsTrue(game.Session.IsRunning);Assert.IsNull(game.Session.LastResult);Assert.AreEqual(0,game.Match.Player(1).Score);
+        }
+        [UnityTest]public IEnumerator BlackHoleStrengthCanBeChangedDuringTheAttempt()
+        {
+            var hole=Place<BlackHoleTrap>(1,new Vector2(40,26));Start();
+            crate=new GameObject("Force tuning object");var rb=crate.AddComponent<Rigidbody2D>();rb.gravityScale=0;crate.AddComponent<BoxCollider2D>().size=Vector2.one*.2f;
+            game.TuneBlackHoles(0,new Vector2(9,9));rb.position=new Vector2(43,26);Physics2D.SyncTransforms();
+            for(int i=0;i<5;i++)yield return new WaitForFixedUpdate();Assert.That(rb.velocity.x,Is.EqualTo(0).Within(.001f));
+            game.TuneBlackHoles(20,new Vector2(9,9));rb.position=new Vector2(43,26);rb.velocity=Vector2.zero;
+            for(int i=0;i<5;i++)yield return new WaitForFixedUpdate();float weak=Mathf.Abs(rb.velocity.x);Assert.Greater(weak,.1f);
+            game.TuneBlackHoles(80,new Vector2(9,9));rb.position=new Vector2(43,26);rb.velocity=Vector2.zero;
+            for(int i=0;i<5;i++)yield return new WaitForFixedUpdate();Assert.Greater(Mathf.Abs(rb.velocity.x),weak*2.5f);Assert.AreEqual(80,hole.Definition.force);
+            game.TuneBlackHoles(80,new Vector2(2,2));rb.position=new Vector2(43,26);rb.velocity=Vector2.zero;
+            for(int i=0;i<5;i++)yield return new WaitForFixedUpdate();Assert.That(rb.velocity.x,Is.EqualTo(0).Within(.001f));Assert.IsTrue(game.Session.IsRunning);
+        }
+        [UnityTest]public IEnumerator WeakBlackHoleStillPullsRunnerWithoutKilling()
+        {
+            Place<BlackHoleTrap>(1,new Vector2(40,26));game.TuneBlackHoles(2,new Vector2(9,9));game.Config.gravity=1;game.Config.fallGravityMultiplier=1;Start();game.Arena.Runner.ResetRunner(new Vector2(36,24));
+            for(int i=0;i<12;i++)yield return new WaitForFixedUpdate();Assert.Greater(game.Arena.Runner.Velocity.x,.05f);Assert.IsTrue(game.Session.IsRunning);
         }
         [UnityTest]public IEnumerator PauseFreezesPencilAnimation()
         {

@@ -6,9 +6,9 @@ namespace Prison.Tests
 {
     public sealed class InlineConfigTests
     {
-        [Test]public void ConfigHasExactlyFourPrefabsAndNoParameterAssets()
+        [Test]public void ConfigHasOnePlayerAndSevenTrapPrefabs()
         {
-            Assert.AreEqual(4,AssetDatabase.FindAssets("t:Prefab",new[]{"Assets/Config"}).Length);
+            Assert.AreEqual(8,AssetDatabase.FindAssets("t:Prefab",new[]{"Assets/Config"}).Length);
             Assert.AreEqual(0,AssetDatabase.FindAssets("t:ScriptableObject",new[]{"Assets/Config"}).Length);
             Assert.IsFalse(System.IO.Directory.Exists("Assets/Prison/Configuration"));
             Assert.IsFalse(System.IO.Directory.Exists("Assets/Prison/Maps"));
@@ -20,8 +20,8 @@ namespace Prison.Tests
             var instance=Object.Instantiate(source);GameConfig runtime=null;
             try
             {
-                var player=instance.GetComponent<PlayerConfig>();player.parameters.runSpeed=11;player.parameters.refreshCost=7;player.parameters.standingSize=new Vector2(2,5);
-                runtime=player.CreateRuntimeConfig();Assert.AreEqual(11,runtime.runSpeed);Assert.AreEqual(7,runtime.refreshCost);Assert.AreEqual(new Vector2(2,5),runtime.standingSize);
+                var player=instance.GetComponent<PlayerConfig>();player.parameters.runSpeed=11;player.parameters.refreshCost=7;player.parameters.standingSize=new Vector2(2,5);player.parameters.crouchSpeed=2.5f;player.parameters.airTurnAcceleration=90;
+                runtime=player.CreateRuntimeConfig();Assert.AreEqual(11,runtime.runSpeed);Assert.AreEqual(7,runtime.refreshCost);Assert.AreEqual(new Vector2(2,5),runtime.standingSize);Assert.AreEqual(2.5f,runtime.crouchSpeed);Assert.AreEqual(90,runtime.airTurnAcceleration);
             }
             finally{if(runtime!=null)Object.DestroyImmediate(runtime);Object.DestroyImmediate(instance);}
         }

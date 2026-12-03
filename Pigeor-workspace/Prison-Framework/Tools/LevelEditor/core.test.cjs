@@ -15,4 +15,10 @@ for (const bad of [{ ...map, width: 0 }, { ...map, tiles: [1] }, { ...map, versi
 const boundary = M.create(256, 256); M.fill(boundary, 0, 0, 1); assert.equal(boundary.tiles.reduce((a, b) => a + b), 65536);
 const split = M.create(5, 5); M.line(split, 2, 0, 2, 4, 1); M.fill(split, 0, 0, 1); assert.equal(split.tiles.reduce((a, b) => a + b), 15);
 assert.equal(M.sample().format, 'prison.tilemap');
+const level = require('../../Assets/Config/map.json');
+const imported = M.validate(level); assert.deepEqual(imported.level, level.level);
+imported.level.spawn.x++; assert.notEqual(imported.level.spawn.x, level.level.spawn.x);
+assert.deepEqual(M.resize(level, 90, 50).level, level.level);
+assert.throws(() => M.resize(level, 80, 20));
+assert.deepEqual(M.validate(JSON.parse(JSON.stringify(level))).level, level.level);
 console.log('PASS: painting, bottom-left indexing, rectangle, connected fill, resizing, validation, maximum map and JSON round-trip.');

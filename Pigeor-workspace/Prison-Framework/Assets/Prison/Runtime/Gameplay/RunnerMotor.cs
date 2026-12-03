@@ -1,4 +1,5 @@
 using UnityEngine;
+using System.Collections.Generic;
 namespace Prison.Runtime
 {
     [RequireComponent(typeof(Rigidbody2D), typeof(BoxCollider2D))]
@@ -9,8 +10,18 @@ namespace Prison.Runtime
         private Rigidbody2D body;
         private BoxCollider2D box;
         private float horizontal, wind, coyote, jumpBuffer, jumpStart, heldTime;
+        private float pullVelocity;
         private bool variableJump, released;
         private Vector2 standingSize=new Vector2(3,4),crouchingSize=new Vector2(3,3);
+        private float captureRemaining;
+        private GameObject captureVisual;
+        private readonly Dictionary<TrapActor,float> surfaceSlows=new Dictionary<TrapActor,float>();
+        public float SurfaceSpeedMultiplier
+        {get{float value=1;foreach(var entry in surfaceSlows)if(entry.Key!=null&&entry.Key.isActiveAndEnabled)value=Mathf.Min(value,entry.Value);return value;}}
+        public void SetSurfaceSlow(TrapActor source,float multiplier){if(source!=null)surfaceSlows[source]=Mathf.Clamp(multiplier,.05f,1);}
+        public void RemoveSurfaceSlow(TrapActor source){if(source!=null)surfaceSlows.Remove(source);}
+        public bool IsCaptured=>captureRemaining>0;
+        public float CaptureRemaining=>captureRemaining;
         public bool IsCrouching { get; private set; }
         public bool IsGrounded { get; private set; }
         public Vector2 Velocity => body.velocity;
@@ -30,12 +41,34 @@ namespace Prison.Runtime
             body.interpolation = RigidbodyInterpolation2D.None;
             transform.localScale = Vector3.one; transform.position = position; body.position = position; body.velocity = Vector2.zero;
             horizontal = wind = coyote = jumpBuffer = heldTime = 0;
+            pullVelocity=0;
+            surfaceSlows.Clear();
+            captureRemaining=0;ClearCaptureVisual();
             variableJump = released = IsGrounded = false; SetCrouch(false);
             body.interpolation = RigidbodyInterpolation2D.Interpolate;
         }
         public void SetSimulated(bool simulated) { if (body == null) Awake(); body.simulated = simulated; }
         public void ApplyWind(Vector2 force)
-        { wind = Mathf.Clamp(wind + force.x * Time.fixedDeltaTime, -20, 20); body.AddForce(new Vector2(0, force.y)); }
+        {if(IsCaptured)return;wind = Mathf.Clamp(wind + force.x * Time.fixedDeltaTime, -20, 20); body.AddForce(new Vector2(0, force.y)); }
+        public void ApplyAttraction(Vector2 acceleration)
+        {
+            if(IsCaptured)return;if(body==null)Awake();
+            pullVelocity=Mathf.Clamp(pullVelocity+acceleration.x*Time.fixedDeltaTime,-20,20);
+            body.AddForce(new Vector2(0,acceleration.y)*body.mass);
+        }
+        public bool Capture(float duration)
+        {
+            if(IsCaptured||duration<=0)return false;
+            if(body==null)Awake();captureRemaining=duration;horizontal=wind=pullVelocity=coyote=jumpBuffer=0;variableJump=false;released=true;body.velocity=Vector2.zero;body.gravityScale=0;
+            ClearCaptureVisual();captureVisual=BubbleVisual.Create(transform,Mathf.Max(box.size.x,box.size.y)*.5f+.3f,new Color(.5f,.85f,1,.95f),"CaptureBubble");captureVisual.transform.localPosition=box.offset;
+            return true;
+        }
+        public void ApplyImpulse(Vector2 impulse)
+        {
+            if(IsCaptured)return;if(body==null)Awake();wind=Mathf.Clamp(wind+impulse.x,-35,35);
+            body.velocity=new Vector2(body.velocity.x,Mathf.Clamp(body.velocity.y+impulse.y,-45,45));variableJump=false;released=true;jumpBuffer=coyote=0;
+        }
+        private void ClearCaptureVisual(){if(captureVisual!=null){captureVisual.SetActive(false);Destroy(captureVisual);captureVisual=null;}}
         private bool HasStandingRoom()
         {float extra=standingSize.y-crouchingSize.y;if(extra<=.001f)return true;return Physics2D.OverlapBox(body.position+Vector2.up*(crouchingSize.y+extra*.5f),new Vector2(Mathf.Max(.01f,standingSize.x-.1f),Mathf.Max(.01f,extra-.06f)),0,groundMask)==null;}
         private void SetCrouch(bool crouch)
@@ -54,6 +87,13 @@ namespace Prison.Runtime
         {
             if (body == null) Awake();
             ConfigureDimensions(config);
+            if(IsCaptured)
+            {
+                captureRemaining=Mathf.Max(0,captureRemaining-dt);body.gravityScale=0;body.velocity=Vector2.zero;input.ConsumeJump();IsGrounded=false;
+                if(captureVisual!=null)captureVisual.transform.localPosition=box.offset;
+                if(!IsCaptured){ClearCaptureVisual();body.gravityScale=config.gravity/Mathf.Max(.01f,Mathf.Abs(Physics2D.gravity.y));}
+                return;
+            }
             float gravity = Mathf.Max(1, config.gravity);
             float effectiveGravity = body.velocity.y < -.01f ? gravity * Mathf.Max(1, config.fallGravityMultiplier) : gravity;
             body.gravityScale = effectiveGravity / Mathf.Max(.01f, Mathf.Abs(Physics2D.gravity.y));
@@ -83,13 +123,19 @@ namespace Prison.Runtime
                 }
             }
             else variableJump = false;
-            float target = IsCrouching ? 0 : input.Move * config.runSpeed;
-            float acceleration = IsCrouching ? config.crouchBraking : Mathf.Abs(input.Move) < .01f ? config.releaseDeceleration : IsGrounded ? config.acceleration : config.airAcceleration;
+            float slow=IsGrounded?SurfaceSpeedMultiplier:1;
+            float target=input.Move*(IsCrouching?Mathf.Clamp(config.crouchSpeed,0,config.runSpeed):config.runSpeed)*slow;
+            if(slow<.999f)horizontal=Mathf.Clamp(horizontal,-config.runSpeed*slow,config.runSpeed*slow);
+            bool reversingInAir=!IsGrounded&&Mathf.Abs(input.Move)>.01f&&horizontal*input.Move<0;
+            float acceleration=IsCrouching?config.crouchBraking:Mathf.Abs(input.Move)<.01f?config.releaseDeceleration:IsGrounded?config.acceleration:reversingInAir?config.airTurnAcceleration:config.airAcceleration;
             // Reconcile wall impacts instead of keeping hidden full-speed momentum.
             if (Mathf.Abs(body.velocity.x) < .05f && Mathf.Abs(horizontal) > 1) horizontal = 0;
             horizontal = Mathf.MoveTowards(horizontal, target, Mathf.Max(1, acceleration) * dt);
             wind = Mathf.MoveTowards(wind, 0, 14 * dt);
-            velocity.x = horizontal + wind; velocity.y = Mathf.Max(velocity.y, -45);
+            // Proportional damping keeps even weak attraction effective; the
+            // existing fan/soda momentum keeps its independent braking behavior.
+            pullVelocity*=Mathf.Exp(-4*dt);
+            velocity.x = horizontal + wind + pullVelocity; velocity.y = Mathf.Max(velocity.y, -45);
             body.velocity = velocity;
         }
         public void SetPlayerColor(int player)

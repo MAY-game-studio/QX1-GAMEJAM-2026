@@ -1,0 +1,5 @@
+绿幕素材处理
+使用内置 image_gen，透明背景模式。保留原手绘颜色、纸张质感和主体轮廓，去除绿色背景及边缘污染；白纸内部保持不透明。PNG 未进行后续栅格改绘，Unity Sprite 导入仅按透明通道裁定显示区域。
+双面胶成品：Assets/Prison/Art/Traps/AdhesiveTape.png
+摆锤成品：Assets/Prison/Art/Traps/TapePendulum.png
+原图及完整提示词保存在本目录，分别为 AdhesiveTapeOriginal.jpg、TapePendulumOriginal.jpg、AdhesiveImagePrompts.json。

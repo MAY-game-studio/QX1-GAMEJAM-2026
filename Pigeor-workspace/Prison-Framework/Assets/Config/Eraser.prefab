@@ -74,4 +74,12 @@ MonoBehaviour:
     cooldown: 1.8
     force: 42
     range: 5
+    directional: 0
+    muzzleOffset: {x: 1.2, y: 0}
+    projectileInterval: 2
+    projectileSpeed: 8
+    projectileLifetime: 2
+    bubbleRadius: 0.55
+    captureDuration: 1.25
+    burstDuration: 1.2
   legacyDefinition: {fileID: 0}

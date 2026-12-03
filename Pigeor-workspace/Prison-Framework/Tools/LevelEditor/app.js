@@ -135,7 +135,7 @@
     } catch (error) { toast(error.message); }
   };
   $('name').onchange = () => { const name = $('name').value.trim(); if (!name) { $('name').value = map.name; return; } const before = copy(map); map.name = name; commit(before); };
-  $('clear').onclick = async () => { if (await ask('清空地图', '清除所有墙体，保留地图尺寸。此操作可撤销。')) replace(TileMap.create(map.width, map.height, map.name, map.cellSize)); };
+  $('clear').onclick = async () => { if (await ask('清空地图', '清除所有墙体，保留地图尺寸。此操作可撤销。')) replace(TileMap.validate({ ...TileMap.create(map.width, map.height, map.name, map.cellSize), ...(map.level ? {level:map.level} : {}) })); };
   $('sample').onclick = async () => { if (await ask('载入示例', '替换为 48 × 24 的基础平台地图。此操作可撤销。')) replace(TileMap.sample()); };
   window.addEventListener('keydown', e => {
     if ($('confirm').open) return;

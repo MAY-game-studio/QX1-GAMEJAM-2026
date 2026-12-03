@@ -1,0 +1,52 @@
+{
+  "pages": [
+    {
+      "title": "01  ·  这本手账怎么玩？",
+      "subtitle": "随机翻开一张地图，两名玩家轮流扮演角色方和陷阱方。",
+      "leftTitle": "小恐龙的冒险",
+      "leftBody": "从出生点出发，到达红旗。\n成功获得 {GoalScore} 分，失败不扣分。\n观察路线，躲开危险的贴纸！",
+      "rightTitle": "每回合的顺序",
+      "rightBody": "布置贴纸 → 对局 → 结算。\n结算后换身份，开始下一轮。\n每回合双方各得 {RoundIncome} 金币。",
+      "dinosaurLine": "红旗就是我的目标！",
+      "pencilLine": "下回合换你跑！",
+      "aside": "边玩边学就好！",
+      "illustration": ""
+    },
+    {
+      "title": "02  ·  先活动一下手指",
+      "subtitle": "按键始终跟随 P1 / P2，身份交换后也不会改变。",
+      "leftTitle": "P1  ·  WASD + J",
+      "leftBody": "A / D 移动，W 跳跃，S 蹲下。\n布置时用 WASD 选择，J 确认。\n陷阱方：J 激活手操陷阱。",
+      "rightTitle": "P2  ·  方向键 + 空格",
+      "rightBody": "← / → 移动，↑ 跳跃，↓ 蹲下。\n布置时用方向键选择，空格确认。\n陷阱方：空格激活手操陷阱。",
+      "dinosaurLine": "长按跳得高，\n空中也能转向。",
+      "pencilLine": "地上蹲下可慢走，\n还可以刹车。",
+      "aside": "Esc 可以暂停对局。",
+      "illustration": ""
+    },
+    {
+      "title": "03  ·  把陷阱贴到纸上",
+      "subtitle": "布置阶段共 {BuildSeconds} 秒；双方都确认后，也可以提前开局。",
+      "leftTitle": "陷阱方 · 购买与放置",
+      "leftBody": "选中贴纸，再移动、确认位置。\n有朝向时，再确认方向。\n刷新一轮需 {RefreshCost} 金币。",
+      "rightTitle": "角色方 · 涂改带",
+      "rightBody": "花 {TapeCost} 金币购买涂改带。\n选中场上一个陷阱，再确认涂掉。\n每回合只能购买、使用一次。",
+      "dinosaurLine": "这张贴纸挡路了，\n我来涂掉它！",
+      "pencilLine": "确认结束布置后，\n本轮就锁定操作。",
+      "aside": "鼠标也可以选择。",
+      "illustration": ""
+    },
+    {
+      "title": "04  ·  认识这些小机关",
+      "subtitle": "手操陷阱只响应离小恐龙最近的一个；注意时机与冷却。",
+      "leftTitle": "危险的贴纸",
+      "leftBody": "铅笔：伸长后慢慢收回。\n橡皮落石：激活后向下掉落。\n胶带摆锤：自动循环摆动。\n碰到以上机关的本体会失败。",
+      "rightTitle": "改变行动的贴纸",
+      "rightBody": "黑洞：牵引，中心不致死。\n泡泡枪：暂时困住角色。\n汽水瓶：喷气泡推开角色。\n双面胶：走在上面会减速。",
+      "dinosaurLine": "先看清陷阱，\n再决定怎么跳！",
+      "pencilLine": "抓准时机，\n按下 J / 空格！",
+      "aside": "准备好就开始吧！",
+      "illustration": ""
+    }
+  ]
+}

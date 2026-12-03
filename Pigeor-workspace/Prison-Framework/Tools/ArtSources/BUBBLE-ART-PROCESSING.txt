@@ -1,0 +1,15 @@
+2026-12-02 · Built-in image_gen transparent cutout edits
+Saved game assets: Assets/Prison/Art/Traps/EraserSheet.png, BubbleGun.png, BlackHole.png, SodaBottle.png.
+Sources supplied by the user; preserve crayon artwork and white paper border, remove green background and residue. Sprite cropping is done by the Unity importer; generated alpha is preserved.
+
+eraser
+Use case: background-extraction. Edit target: attached paper craft eraser trap photograph. Extract the artwork, removing ALL bright green background and ALL yellow-green translucent tracing/tape outside the actual white paper edge. Preserve original crayon drawing, rough white paper border, purple suction-cup support above and angry horizontal blue eraser below. Prepare a transparent PNG vertical two-sprite sheet: TOP HALF contains ONLY the purple/gray cup support including its short lower peg, BOTTOM HALF contains ONLY the horizontal eraser, with a clear transparent gap between halves. Keep the source shapes and details faithful, do not redraw or embellish. Center each separate piece in its own half. Actual transparent alpha outside both paper pieces, no green fringe, no checkerboard pixels, no shadow, no labels.
+
+gun
+Use case: background-extraction. Edit target: attached pink hand-drawn bubble gun paper cutout. Remove ALL bright green background and all translucent yellow-green residue outside the white paper edge. Preserve the original gun drawing, pink barrel, blue reservoir, white paper texture, black crayon contours and winglike detail without redesigning. One tightly framed centered sprite on actual transparent alpha background with a small transparent margin. Preserve its original LEFT-facing orientation. No new bubbles, objects, shadows, checkerboard pixels, text or green fringe.
+
+hole
+Use case: background-extraction. Edit target: attached purple black-hole paper cutout with small yellow crown. Remove ALL bright green background and ALL translucent yellow-green residue/tape outside actual white paper edge. Keep the original irregular white paper silhouette, crayon and pencil texture, black-purple vortex and yellow top exactly faithful. One centered tightly framed game sprite, actual transparent alpha with small margin, no solid background, no checkerboard pixels, no shadow, no labels, no green fringe. Do not redesign the black hole.
+
+soda
+Use case: background-extraction. Edit target: attached hand-drawn horizontal soda bottle on a small blue stand. Remove ALL bright green background and translucent green/yellow residue around outer paper edge. Keep the original LEFT-facing red cap, horizontal clear blue bottle, dark soda, red label, blue stand, rough white paper border and crayon texture faithful. One centered tightly framed game sprite on actual transparent alpha, small margin. Preserve orientation and proportions. No new objects, bubbles, letters, checkerboard pixels or shadows; no green fringe.

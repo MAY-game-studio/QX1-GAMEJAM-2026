@@ -1,0 +1,56 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1 &6544718958878498936
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 994652977816090440}
+  - component: {fileID: 5733020155055442589}
+  m_Layer: 0
+  m_Name: NotebookWheat
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &994652977816090440
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6544718958878498936}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &5733020155055442589
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6544718958878498936}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 99a8b3e82ff66134c44ac70593666a02, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  background: {fileID: 21300000, guid: e039b8a1ff7b00c4ca01189e45162065, type: 3}
+  grass: {fileID: 4126004077657876305, guid: 35182f37c5d961e41acdd7271f0b84f4, type: 3}
+  wood: {fileID: 4126004077657876305, guid: 35182f37c5d961e41acdd7271f0b84f4, type: 3}
+  upperPlatform: {fileID: 5627140899447397344, guid: 35182f37c5d961e41acdd7271f0b84f4, type: 3}
+  lowerTerrainTop: 0
+  upperPlatformBottom: 30
+  flag: {fileID: 4445140817576949097, guid: 345ce0638fb6351448d06b0cf14db0b6, type: 3}
+  layoutReference: {fileID: 21300000, guid: 09b9754d5e281734a97a57592363cd05, type: 3}
+  compositeReference: {fileID: 21300000, guid: befd01c31c80d3b4aa470c5f050bad4e, type: 3}
+  paperColor: {r: 0.94, g: 0.93, b: 0.89, a: 1}

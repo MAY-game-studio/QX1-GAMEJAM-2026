@@ -15,10 +15,20 @@ namespace Prison.Runtime
         private IDisposable phaseSubscription;
         private SettingsStore settingsStore;
         private float previousTimeScale;
+        private readonly BuildTurn buildTurn=new BuildTurn();
+        private int buildRound;
+        public BuildTurn BuildTurn=>buildTurn;
+        public float BuildViewBlend{get;private set;}
+        public float ResultRemaining{get;private set;}
+        private float resultElapsed;
         public GameConfig Config => config;
         public TrapCatalog Catalog => catalog;
         public TrapShop Shop{get;private set;}
+        public event Action RotatePlacementRequested;
         public TileMapData CurrentMap{get;private set;}
+        public System.Collections.Generic.IReadOnlyList<MapChoice> Maps{get;private set;}
+        public int SelectedMapIndex{get;private set;}
+        public MapChoice SelectedMap=>Maps[SelectedMapIndex];
         public MessageBus Events { get; private set; }
         public PartyMatch Match { get; private set; }
         public RoundSession Session => Match?.Round;
@@ -27,7 +37,8 @@ namespace Prison.Runtime
         public SceneLoader Scenes { get; private set; }
         public ArenaController Arena { get; private set; }
         public string Error { get; private set; }
-        public bool CanBuild => !Scenes.IsLoading && Session.Phase == RoundPhase.Build;
+        public bool CanBuild => CanEditBuild(Session.Trapper);
+        public bool CanEditBuild(int player)=>player>=1&&player<=2&&!Scenes.IsLoading&&Session.Phase==RoundPhase.Build&&!buildTurn.HasConfirmed(player);
         private void Awake()
         {
             if (Instance != null && Instance != this) { Destroy(gameObject); return; }
@@ -46,6 +57,14 @@ namespace Prison.Runtime
                 {var asset=UnityEditor.AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Config/"+name+".prefab");if(asset!=null)entries.Add(asset.GetComponent<TrapConfig>());}
                 trapConfigurations=entries.ToArray();
             }
+            // Include newly added config prefabs even when the open editor scene
+            // still holds the previously serialized catalog during hot reload.
+            var registered=new System.Collections.Generic.List<TrapConfig>(trapConfigurations);
+            var configGuids=UnityEditor.AssetDatabase.FindAssets("t:Prefab",new[]{"Assets/Config"});
+            var paths=Array.ConvertAll(configGuids,UnityEditor.AssetDatabase.GUIDToAssetPath);Array.Sort(paths,StringComparer.Ordinal);
+            foreach(var path in paths)
+            {var root=UnityEditor.AssetDatabase.LoadAssetAtPath<GameObject>(path);var entry=root==null?null:root.GetComponent<TrapConfig>();if(entry!=null&&!registered.Contains(entry))registered.Add(entry);}
+            trapConfigurations=registered.ToArray();
 #endif
             if(playerConfiguration==null||trapConfigurations==null||trapConfigurations.Length==0)
             {Debug.LogError("缺少 Assets/Config 中的玩家或陷阱配置 Prefab。",this);enabled=false;return;}
@@ -57,6 +76,7 @@ namespace Prison.Runtime
             Shop=new TrapShop(catalog.definitions,config.shopSlots);
             Instance = this; DontDestroyOnLoad(gameObject); previousTimeScale = Time.timeScale;
             Events = new MessageBus(); Match = new PartyMatch(Events, config.startingCoins, config.roundIncome, config.goalScore);
+            Maps=MapSelection.Discover();
             Input = new KeyboardInputSource(() => Session.Runner); Scenes = new SceneLoader();
             settingsStore = new SettingsStore(System.IO.Path.Combine(Application.persistentDataPath, "Preferences"));
             Settings = settingsStore.Load(); ApplySettings(); phaseSubscription = Events.Subscribe<PhaseChanged>(OnPhaseChanged);
@@ -66,30 +86,73 @@ namespace Prison.Runtime
         private void Update()
         {
             if (Session == null) return;
+            BuildViewBlend=Mathf.MoveTowards(BuildViewBlend,Session.Phase==RoundPhase.Build||Session.Phase==RoundPhase.Ready?1:0,Time.unscaledDeltaTime/.45f);
             Input.Sample();
             if (Scenes.IsLoading) { Input.Clear(); return; }
             if (Input.PausePressed) Session.TogglePause();
-            if (!Session.IsRunning) { Input.Clear(); return; }
+            if(Session.Phase==RoundPhase.Result)
+            {
+                resultElapsed+=Time.unscaledDeltaTime;
+                ResultRemaining=Mathf.Max(0,config.resultDuration-resultElapsed);
+                if(ResultRemaining<=0||UnityEngine.Input.GetKeyDown(KeyCode.J)||UnityEngine.Input.GetKeyDown(KeyCode.Space))ContinueAfterResult();
+                Input.Clear();return;
+            }
+            if(Session.Phase==RoundPhase.Build){buildTurn.Tick(Time.deltaTime);if(TryStartFromBuild())return;}
+            if (!Session.IsRunning) { if(Session.Phase==RoundPhase.Build&&Input.RotatePressed)RotatePlacementRequested?.Invoke();Input.Clear();return; }
             if (Input.ManualPressed && Arena != null) Arena.Traps.ActivateNearest(Arena.Runner.Center);
         }
         private void OnPhaseChanged(PhaseChanged change)
         {
             Time.timeScale=change.Phase==RoundPhase.Pause?0:1;Input?.Clear();
-            if(change.Phase==RoundPhase.Build)Shop.EnsureRound(Match.RoundNumber);
+            if(change.Phase==RoundPhase.MainMenu)buildRound=0;
+            if(change.Phase==RoundPhase.Result){resultElapsed=0;ResultRemaining=Mathf.Max(.5f,config.resultDuration);}
+            if(change.Phase==RoundPhase.Build){Shop.EnsureRound(Match.RoundNumber);if(buildRound!=Match.RoundNumber){buildTurn.Reset(config.buildDuration);buildRound=Match.RoundNumber;}}
         }
         public void AttachArena(ArenaController arena)
         { Arena = arena; if (Session.Phase == RoundPhase.MainMenu) Session.BeginBuild(); }
         public void DetachArena(ArenaController arena) { if (Arena == arena) Arena = null; }
         public void OpenSandbox(string mapPath=null) { if (!Scenes.IsLoading) StartCoroutine(LoadGame(mapPath)); }
+        public bool OpenRandomSandbox()
+        {
+            if(Session.Phase!=RoundPhase.MainMenu||Scenes.IsLoading)return false;
+            Maps=MapSelection.Discover();
+            int index=MapSelection.PickRandom(Maps);
+            if(index<0){Error="没有可用地图，请检查 Config 中的地图文件。";return false;}
+            SelectedMapIndex=index;OpenSandbox();return true;
+        }
+        public bool ContinueAfterResult()
+        {if(Session.Phase!=RoundPhase.Result||Scenes.IsLoading||resultElapsed<.35f)return false;return Match.NextRound();}
+        public bool SelectMap(int index)
+        {
+            if(Session.Phase!=RoundPhase.MainMenu||Scenes.IsLoading||index<0||index>=Maps.Count)return false;
+            SelectedMapIndex=index;Error=null;return true;
+        }
         private IEnumerator LoadGame(string mapPath)
         {
             if (!Application.CanStreamedLevelBeLoaded(config.sandboxScene)) { Error = "游戏场景未加入 Build Settings，请运行 Prison/Prepare Demo Game。"; yield break; }
             TileMapData loaded=null;
-            try{loaded=ConfigMapFile.Load(mapPath);}
+            try{loaded=ConfigMapFile.Load(mapPath??SelectedMap.Path);}
             catch(Exception e)when(e is ArgumentException||e is System.IO.IOException||e is UnauthorizedAccessException)
             {Error="map.json 读取失败："+e.Message;}
             if(loaded==null)yield break;
             Error=null;CurrentMap=loaded;Shop.Reset();Match.NewMatch();yield return Scenes.Load(config.sandboxScene);
+        }
+        public bool ConfirmBuild(int player)
+        {if(Session.Phase!=RoundPhase.Build||Scenes.IsLoading||!buildTurn.Confirm(player))return false;TryStartFromBuild();return true;}
+        private bool TryStartFromBuild()
+        {if(Session.Phase!=RoundPhase.Build||!buildTurn.Complete)return false;Session.Ready();Session.StartAttempt();return true;}
+        public bool TryBuyTape(out string reason)
+        {
+            reason="";if(!CanEditBuild(Session.Runner)){reason="角色方已确认或当前不能购买";return false;}
+            if(Match.TapePurchased){reason=Match.TapeUsed?"本回合已使用涂改带":"已购买，请选择场上陷阱";return false;}
+            if(!Match.TryBuyTape(config.correctionTapeCost)){reason="金币不足";return false;}return true;
+        }
+        public bool TryEraseTrap(Vector2 point,out string reason)
+        {
+            reason="";if(!CanEditBuild(Session.Runner)||Arena==null){reason="当前不能涂掉贴纸";return false;}
+            if(!Match.TapePurchased||Match.TapeUsed){reason="请先购买涂改带，每回合可使用一次";return false;}
+            var actor=Arena.Traps.TrapAt(point);if(actor==null){reason="请选择场上一个陷阱贴纸";return false;}
+            if(!Match.TryUseTape())return false;return Arena.Traps.Remove(actor);
         }
         public bool TryRefreshShop(out string reason)
         {
@@ -99,13 +162,21 @@ namespace Prison.Runtime
             if(!Match.TryBuy(Session.Trapper,config.refreshCost)){reason="金币不足";return false;}
             Shop.Draw();return true;
         }
+        public void TuneBlackHoles(float strength,Vector2 influenceSize)
+        {
+            strength=Mathf.Max(0,strength);influenceSize=new Vector2(Mathf.Max(.1f,influenceSize.x),Mathf.Max(.1f,influenceSize.y));
+            void Apply(TrapDefinition data)
+            {if(data!=null&&data.prefab is BlackHoleTrap){data.force=strength;data.influenceSize=influenceSize;}}
+            if(catalog!=null)foreach(var data in catalog.definitions)Apply(data);
+            if(Arena!=null)foreach(var actor in Arena.Traps.Actors)if(actor is BlackHoleTrap)Apply(actor.Definition);
+        }
         public bool PlaceTrap(TrapDefinition definition, Vector2 point, Vector2 direction, out string reason)
         {
             reason = "";
             if (!CanBuild || Arena == null || definition == null) { reason = "当前不能布置"; return false; }
             if (Arena.Level != null && Arena.Level.IsProtected(point)) { reason = "出生点与终点附近不能布置"; return false; }
             if (!Match.CanBuy(Session.Trapper, definition.cost)) { reason = "金币不足"; return false; }
-            if (!Arena.Traps.CanPlace(definition, point, config.placementSpacing, config.manualSpacing, out reason)) return false;
+            if (!Arena.Traps.CanPlace(definition, point, config.placementSpacing, config.manualSpacing, out reason,direction)) return false;
             var actor = Arena.Traps.Place(definition, point, direction, config);
             if (actor == null) { reason = "布置失败"; return false; }
             Match.TryBuy(Session.Trapper, definition.cost); return true;

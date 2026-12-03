@@ -14,7 +14,7 @@ namespace Prison.Tests
         private string temporaryMap;
         [UnitySetUp]public IEnumerator Setup()
         {
-            yield return SceneManager.LoadSceneAsync("GameMain");yield return null;game=GameBootstrap.Instance;game.UseInput(new TestLocalInput());game.OpenSandbox();yield return WaitForArena();
+            yield return SceneManager.LoadSceneAsync("GameMain");yield return null;game=GameBootstrap.Instance;game.UseInput(new TestLocalInput());game.OpenSandbox(TestMapPath.MovementArena);yield return WaitForArena();
         }
         private IEnumerator WaitForArena(ArenaController previous=null)
         {

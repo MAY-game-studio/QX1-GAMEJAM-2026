@@ -19,6 +19,8 @@ namespace Prison.Core
         private readonly PartyPlayer[] players = { new PartyPlayer(1), new PartyPlayer(2) };
         public RoundSession Round { get; private set; }
         public int RoundNumber { get; private set; } = 1;
+        public bool TapePurchased{get;private set;}
+        public bool TapeUsed{get;private set;}
         public PartyPlayer Player(int id)
         { if (id < 1 || id > 2) throw new ArgumentOutOfRangeException(nameof(id)); return players[id - 1]; }
         public PartyMatch(MessageBus bus, int startingCoins = 10, int roundIncome = 2, int goalScore = 1)
@@ -31,6 +33,7 @@ namespace Prison.Core
         public void NewMatch()
         {
             Round?.Dispose(); Round = new RoundSession(bus, new SandboxRoundRule()); RoundNumber = 1;
+            TapePurchased=TapeUsed=false;
             foreach (var player in players) { player.Score = 0; player.Coins = startingCoins; }
             bus.Publish(new PhaseChanged(RoundPhase.MainMenu));
         }
@@ -43,12 +46,20 @@ namespace Prison.Core
         {
             if (Round.Phase != RoundPhase.Result) return false;
             RoundNumber++;
+            TapePurchased=TapeUsed=false;
             return Round.SwapRoles();
         }
         public bool CanBuy(int playerId, int cost)
         { return cost >= 0 && Round.Phase == RoundPhase.Build && playerId == Round.Trapper && Player(playerId).Coins >= cost; }
         public bool TryBuy(int playerId, int cost)
         { if (!CanBuy(playerId, cost)) return false; Player(playerId).Coins -= cost; return true; }
+        public bool TryBuyTape(int cost)
+        {
+            if(cost<0||Round.Phase!=RoundPhase.Build||TapePurchased||Player(Round.Runner).Coins<cost)return false;
+            Player(Round.Runner).Coins-=cost;TapePurchased=true;return true;
+        }
+        public bool TryUseTape()
+        {if(Round.Phase!=RoundPhase.Build||!TapePurchased||TapeUsed)return false;TapeUsed=true;return true;}
         public void Dispose() { resultSubscription.Dispose(); Round.Dispose(); }
     }
 }

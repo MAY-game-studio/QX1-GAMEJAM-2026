@@ -7,7 +7,7 @@ Play -> 开始游戏 -> 布置陷阱 -> 结束布置 -> 开始对局。
 
 参数配置
 Assets/Config/Player.prefab：玩家尺寸、移动、跳跃、经济、刷新价格、出生点与终点。
-Assets/Config/Pencil.prefab、BlackHole.prefab、Eraser.prefab：各自陷阱参数。
+Assets/Config/Pencil.prefab、BlackHole.prefab、Eraser.prefab、BubbleGun.prefab、SodaBottle.prefab：各自陷阱参数。
 这些参数直接保存在 Prefab 内；停止 Play 后在 Inspector 修改，重新开始游戏生效。
 完整字段与规则说明见 Assets/Config/README.txt。
 
@@ -19,7 +19,7 @@ Prison > Config > Validate map.json 检查地图格式。
 
 游戏操作
 P1 使用 WASD，P2 使用方向键；角色方上键跳跃、下键落地蹲下刹车。
-陷阱方上键激活最近的手操陷阱。每回合结束交换角色方与陷阱方。
+陷阱方上键激活最近的手操陷阱。布置泡泡枪 / 汽水瓶时按陷阱方下键旋转方向。每回合结束交换角色方与陷阱方。
 初始各10金币，回合结束各+2金币；角色到达终点+1分。
 布置阶段可花2金币刷新3个随机陷阱选项，允许重复；每回合开始免费抽取一次。
 
@@ -31,7 +31,7 @@ Tests/EditMode、Tests/PlayMode：框架与游戏流程验证。
 参数 Prefab 是编辑来源；运行时快照不会写回参数。
 
 验证与构建
-Unity Test Runner 可运行 EditMode 与 PlayMode 测试；当前版本68项通过。
+Unity Test Runner 可运行 EditMode 与 PlayMode 测试；当前版本82项通过。
 Prison > Build Demo Windows 构建到 Builds/PrisonDemo/PrisonDemo.exe。
 构建同时导出 exe 同级 Config/map.json；替换该文件后重新开始游戏即可更新地图。
 
