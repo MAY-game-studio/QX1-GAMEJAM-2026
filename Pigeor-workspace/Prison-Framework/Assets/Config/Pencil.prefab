@@ -50,13 +50,13 @@ MonoBehaviour:
     prefab: {fileID: 8152755469959084432, guid: 5b42b155bff98b9488debddd66da9fea, type: 3}
     cost: 3
     collisionArea:
-      size: {x: 3, y: 3}
+      size: {x: 2, y: 2}
       offset: {x: 0, y: 1.5}
     placementArea:
-      size: {x: 3, y: 6}
+      size: {x: 2, y: 6}
       offset: {x: 0, y: 3}
     footprintArea:
-      size: {x: 3, y: 3}
+      size: {x: 2, y: 2}
       offset: {x: 0, y: 1.5}
     placement: 1
     supportWidth: 3
@@ -65,7 +65,7 @@ MonoBehaviour:
     description: "\u94C5\u7B14\uFF1A\u5E73\u9762\u653E\u7F6E\uFF0C\u9700 6 \u683C\u51C0\u7A7A\uFF1B3\xD73
       \u4F38\u957F\u81F3\u6700\u5927 3\xD79\uFF0C\u7F13\u6162\u6536\u56DE\uFF0C\u63A5\u89E6\u81F4\u6B7B\u3002"
     extendedHeight: 9
-    retractTime: 1.6
+    retractTime: 0.8
     influenceSize: {x: 9, y: 9}
     fallAcceleration: 48
     radius: 2

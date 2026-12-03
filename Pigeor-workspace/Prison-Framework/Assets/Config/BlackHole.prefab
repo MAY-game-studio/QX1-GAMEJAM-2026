@@ -50,13 +50,13 @@ MonoBehaviour:
     prefab: {fileID: 4191368412186440944, guid: eca043741fb7004448b9482e7f2d8edb, type: 3}
     cost: 4
     collisionArea:
-      size: {x: 3, y: 3}
+      size: {x: 2, y: 2}
       offset: {x: 0, y: 0}
     placementArea:
-      size: {x: 3, y: 3}
+      size: {x: 2, y: 2}
       offset: {x: 0, y: 0}
     footprintArea:
-      size: {x: 3, y: 3}
+      size: {x: 2, y: 2}
       offset: {x: 0, y: 0}
     placement: 0
     supportWidth: 1

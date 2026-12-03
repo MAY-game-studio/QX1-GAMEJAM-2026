@@ -45,11 +45,11 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   parameters:
-    standingSize: {x: 3, y: 4}
-    crouchingSize: {x: 3, y: 3}
-    runSpeed: 16
-    acceleration: 38
-    releaseDeceleration: 18
+    standingSize: {x: 2, y: 3}
+    crouchingSize: {x: 2, y: 2}
+    runSpeed: 20
+    acceleration: 80
+    releaseDeceleration: 80
     crouchBraking: 45
     airAcceleration: 22
     gravity: 64
@@ -57,8 +57,8 @@ MonoBehaviour:
     minJumpHeight: 5
     maxJumpHeight: 8
     fullJumpHoldTime: 0.24
-    startingCoins: 10
-    roundIncome: 2
+    startingCoins: 2
+    roundIncome: 3
     goalScore: 1
     refreshCost: 2
     shopSlots: 3
