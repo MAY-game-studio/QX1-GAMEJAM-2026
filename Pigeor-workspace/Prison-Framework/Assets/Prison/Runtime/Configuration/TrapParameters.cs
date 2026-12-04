@@ -26,6 +26,7 @@ namespace Prison.Runtime
         [Header("机关行为")]
         [InspectorName("铅笔最大高度"), Min(.1f)] public float extendedHeight = 9;
         [InspectorName("铅笔回收时间"), Min(.01f)] public float retractTime = 1.6f;
+        [InspectorName("黑洞持续吸引时间"),Min(.1f)] public float attractionDuration=2;
         [InspectorName("黑洞牵引宽 × 高")] public Vector2 influenceSize = new Vector2(9,9);
         [InspectorName("落石加速度"), Min(1)] public float fallAcceleration = 48;
         [InspectorName("作用半径"), Min(.1f)] public float radius = 2;

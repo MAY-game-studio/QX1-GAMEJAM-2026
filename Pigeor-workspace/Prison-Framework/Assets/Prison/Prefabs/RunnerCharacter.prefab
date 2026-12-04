@@ -119,3 +119,5 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 329ff2514ed92b474639815140a38624, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  standingReference: {fileID: -1420257075372029222, guid: e2c75b93ba85f72478ff2ee521753680, type: 3}
+  crouchingReference: {fileID: 3884192683733019691, guid: 6a2730d3991b02e43adf31d44a9bfcb9, type: 3}

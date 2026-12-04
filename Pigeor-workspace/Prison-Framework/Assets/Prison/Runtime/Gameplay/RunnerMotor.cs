@@ -15,6 +15,7 @@ namespace Prison.Runtime
         private Vector2 standingSize=new Vector2(3,4),crouchingSize=new Vector2(3,3);
         private float captureRemaining;
         private GameObject captureVisual;
+        private float captureDiameter;
         private readonly Dictionary<TrapActor,float> surfaceSlows=new Dictionary<TrapActor,float>();
         public float SurfaceSpeedMultiplier
         {get{float value=1;foreach(var entry in surfaceSlows)if(entry.Key!=null&&entry.Key.isActiveAndEnabled)value=Mathf.Min(value,entry.Value);return value;}}
@@ -26,6 +27,7 @@ namespace Prison.Runtime
         public bool IsGrounded { get; private set; }
         public Vector2 Velocity => body.velocity;
         public Vector2 Feet => body.position;
+        public Vector2 CurrentSize => IsCrouching ? crouchingSize : standingSize;
         public Vector2 Center => body.position + box.offset;
         public void ConfigureDimensions(GameConfig config)
         {standingSize=new Vector2(Mathf.Max(.1f,config.standingSize.x),Mathf.Max(.1f,config.standingSize.y));crouchingSize=new Vector2(Mathf.Max(.1f,config.crouchingSize.x),Mathf.Clamp(config.crouchingSize.y,.1f,standingSize.y));SetCrouch(IsCrouching);}
@@ -60,7 +62,7 @@ namespace Prison.Runtime
         {
             if(IsCaptured||duration<=0)return false;
             if(body==null)Awake();captureRemaining=duration;horizontal=wind=pullVelocity=coyote=jumpBuffer=0;variableJump=false;released=true;body.velocity=Vector2.zero;body.gravityScale=0;
-            ClearCaptureVisual();captureVisual=BubbleVisual.Create(transform,Mathf.Max(box.size.x,box.size.y)*.5f+.3f,new Color(.5f,.85f,1,.95f),"CaptureBubble");captureVisual.transform.localPosition=box.offset;
+            ClearCaptureVisual();captureDiameter=Mathf.Max(box.size.x,box.size.y)+.6f;captureVisual=BubbleVisual.Create(transform,captureDiameter*.5f,new Color(.5f,.85f,1,.95f),"CaptureBubble");captureVisual.transform.localPosition=box.offset;
             return true;
         }
         public void ApplyImpulse(Vector2 impulse)
@@ -76,6 +78,7 @@ namespace Prison.Runtime
             IsCrouching=crouch;var size=crouch?crouchingSize:standingSize;
             box.size=size;box.offset=Vector2.up*size.y*.5f;
             if(visual!=null){visual.localScale=new Vector3(size.x,size.y,1);visual.localPosition=box.offset;}
+            if(captureVisual!=null){float scale=(Mathf.Max(size.x,size.y)+.6f)/Mathf.Max(.001f,captureDiameter);captureVisual.transform.localScale=new Vector3(scale,scale,1);captureVisual.transform.localPosition=box.offset;}
         }
         private void FixedUpdate()
         {

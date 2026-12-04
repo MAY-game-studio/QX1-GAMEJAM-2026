@@ -19,6 +19,7 @@ namespace Prison.Runtime
         private Font font;private GameBootstrap game;
 
         private readonly Color ink=new Color(.24f,.27f,.23f),red=new Color(.55f,.22f,.19f);
+        private Rect foldPaper=new Rect(150,80,1065,590);
         private static readonly Rect Paper=new Rect(150,80,1065,590);
         public void BeginStart(){if(IsTurning||Help.IsOpen||(game!=null&&game.Scenes.IsLoading))return;popup=null;started=Time.realtimeSinceStartup;IsTurning=true;}
         public void Home(){if(IsTurning)return;popup=null;Help.Close();}
@@ -67,13 +68,14 @@ namespace Prison.Runtime
         private static void Line(Vector2 a,Vector2 b,Color color,float width){var matrix=GUI.matrix;GUIUtility.RotateAroundPivot(Mathf.Atan2(b.y-a.y,b.x-a.x)*Mathf.Rad2Deg,a);Fill(new Rect(a.x,a.y,(b-a).magnitude,width),color);GUI.matrix=matrix;}
         private void Rings(){for(int i=0;i<4;i++){var center=new Vector2(150,154+i*146);for(int n=0;n<36;n++){float a=n*Mathf.PI/18,b=(n+1)*Mathf.PI/18;Line(center+new Vector2(Mathf.Cos(a)*31,Mathf.Sin(a)*24),center+new Vector2(Mathf.Cos(b)*31,Mathf.Sin(b)*24),new Color(.37f,.36f,.31f),5);}}}
         private void EnsureArt(){if(front!=null)return;front=Resources.Load<Texture2D>("Menu/NotebookFront");back=Resources.Load<Texture2D>("Menu/NotebookBack");material=new Material(Resources.Load<Shader>("Menu/NotebookPage")){hideFlags=HideFlags.HideAndDontSave};material.SetTexture("_Front",front);material.SetTexture("_Back",back);mesh=new Mesh{name="Notebook page curl"};curl=new RenderTexture(1280,720,0,RenderTextureFormat.ARGB32);}
+        public RenderTexture RenderMapFold(Texture2D image,float progress){EnsureArt();foldPaper=new Rect(0,0,1280,720);material.SetTexture("_Front",image);return RenderFold(progress);}
         public RenderTexture RenderFold(float progress)
         {
             EnsureArt();if(Mathf.Approximately(renderedProgress,progress)&&curl.IsCreated())return curl;renderedProgress=progress;const int nx=64,ny=36;const float radius=46;var vertices=new Vector3[(nx+1)*(ny+1)];var uv=new Vector2[vertices.Length];var colors=new Color[vertices.Length];var frontTriangles=new List<int>();var backTriangles=new List<int>();
-            var normal=new Vector2(.8f,.6f);float maximum=Vector2.Dot(Paper.max,normal),minimum=Vector2.Dot(Paper.min,normal),line=Mathf.Lerp(maximum+3,minimum-240,progress);
+            var normal=new Vector2(.8f,.6f);float maximum=Vector2.Dot(foldPaper.max,normal),minimum=Vector2.Dot(foldPaper.min,normal),line=Mathf.Lerp(maximum+3,minimum-240,progress);
             for(int y=0;y<=ny;y++)for(int x=0;x<=nx;x++)
             {
-                int i=y*(nx+1)+x;var point=new Vector2(Paper.x+Paper.width*x/nx,Paper.y+Paper.height*y/ny);float d=Mathf.Max(0,Vector2.Dot(point,normal)-line),angle=Mathf.Min(Mathf.PI,d/radius),mapped=d<Mathf.PI*radius?radius*Mathf.Sin(angle):-(d-Mathf.PI*radius);point+=normal*(mapped-d);
+                int i=y*(nx+1)+x;var point=new Vector2(foldPaper.x+foldPaper.width*x/nx,foldPaper.y+foldPaper.height*y/ny);float d=Mathf.Max(0,Vector2.Dot(point,normal)-line),angle=Mathf.Min(Mathf.PI,d/radius),mapped=d<Mathf.PI*radius?radius*Mathf.Sin(angle):-(d-Mathf.PI*radius);point+=normal*(mapped-d);
                 vertices[i]=new Vector3(point.x,point.y,0);uv[i]=new Vector2((float)x/nx,1-(float)y/ny);float shade=.75f+.25f*Mathf.Abs(Mathf.Cos(angle));colors[i]=new Color(shade,shade,shade,.5f+.5f*Mathf.Cos(angle));
             }
             for(int y=0;y<ny;y++)for(int x=0;x<nx;x++){int a=y*(nx+1)+x,b=a+1,c=a+nx+1,d=c+1;var list=colors[a].a<.5f?backTriangles:frontTriangles;list.AddRange(new[]{a,c,b,b,c,d});}

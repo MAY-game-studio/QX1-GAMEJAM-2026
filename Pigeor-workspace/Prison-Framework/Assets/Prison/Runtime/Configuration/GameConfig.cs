@@ -32,6 +32,10 @@ namespace Prison.Runtime
         public Vector2 standingSize=new Vector2(3,4),crouchingSize=new Vector2(3,3);
         public int refreshCost=2,shopSlots=3;
         public float resultDuration=4;
+        [InspectorName("失败死亡动作展示（秒）"),Min(.5f)]public float deathPresentationDuration=1.5f;
+        [InspectorName("整局回合数（双方各扮演一次）"),Min(1)]public int matchRounds=6;
+        [InspectorName("每张地图回合数"),Min(1)]public int roundsPerMap=3;
+        [InspectorName("换图后全屏停留（秒）"),Min(0)]public float mapPreviewDuration=2;
         public float buildDuration=60;
         public int correctionTapeCost=5;
         public Vector2 goalCenter=new Vector2(74,19),goalSize=new Vector2(5,6);

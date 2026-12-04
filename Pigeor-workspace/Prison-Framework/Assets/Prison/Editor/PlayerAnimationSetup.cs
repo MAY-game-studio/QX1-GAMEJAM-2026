@@ -53,8 +53,11 @@ namespace Prison.Editor
             {
                 var drawing=root.GetComponent<SpriteRenderer>();if(drawing==null)drawing=root.AddComponent<SpriteRenderer>();drawing.sprite=idle.frames[0];drawing.color=Color.white;drawing.sortingOrder=20;
                 var animator=root.GetComponent<Animator>();if(animator==null)animator=root.AddComponent<Animator>();animator.runtimeAnimatorController=controller;animator.applyRootMotion=false;animator.cullingMode=AnimatorCullingMode.AlwaysAnimate;animator.updateMode=AnimatorUpdateMode.Normal;
-                if(root.GetComponent<RunnerAnimationView>()==null)root.AddComponent<RunnerAnimationView>();
-                root.transform.localScale=new Vector3(3/drawing.sprite.bounds.size.x,4/drawing.sprite.bounds.size.y,1);PrefabUtility.SaveAsPrefabAsset(root,prefabPath);
+                var view=root.GetComponent<RunnerAnimationView>();if(view==null)view=root.AddComponent<RunnerAnimationView>();
+                view.ConfigureReferences(idle.frames[0],crouch.frames[0]);
+                var player=AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Config/Player.prefab").GetComponent<PlayerConfig>();
+                var size=player.parameters.standingSize;
+                root.transform.localScale=new Vector3(size.x/drawing.sprite.bounds.size.x,size.y/drawing.sprite.bounds.size.y,1);PrefabUtility.SaveAsPrefabAsset(root,prefabPath);
             }
             finally{if(exists)PrefabUtility.UnloadPrefabContents(root);else UnityEngine.Object.DestroyImmediate(root);}
             var scene=EditorSceneManager.OpenScene("Assets/Prison/Scenes/DemoArena.unity");var motor=UnityEngine.Object.FindObjectOfType<RunnerMotor>();

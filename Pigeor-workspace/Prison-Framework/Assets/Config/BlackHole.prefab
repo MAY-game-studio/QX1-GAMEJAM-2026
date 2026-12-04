@@ -46,7 +46,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   parameters:
     displayName: "\u9ED1\u6D1E"
-    category: 0
+    category: 2
     prefab: {fileID: 4191368412186440944, guid: eca043741fb7004448b9482e7f2d8edb, type: 3}
     cost: 4
     collisionArea:
@@ -70,6 +70,7 @@ MonoBehaviour:
     radius: 2
     senseRadius: 2.4
     delay: 0.9
+    attractionDuration: 2
     cooldown: 1.8
     force: 80
     range: 5

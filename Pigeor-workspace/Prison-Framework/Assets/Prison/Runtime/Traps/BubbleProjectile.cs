@@ -7,6 +7,10 @@ namespace Prison.Runtime
         private Vector2 facing;
         private float speed,radius,lifetime,captureTime,impulse;
         private bool push;
+        private Vector2 pullVelocity;
+        public bool IsActive=>enabled&&owner!=null&&owner.IsAttemptRunning;
+        public Vector2 Velocity=>facing*speed+pullVelocity;
+        public void ApplyAttraction(Vector2 acceleration){pullVelocity=Vector2.ClampMagnitude(pullVelocity+acceleration*Time.fixedDeltaTime,25);}
         public void Initialize(TrapActor source,Vector2 direction,TrapDefinition data,bool pushes)
         {
             owner=source;facing=TrapOrientation.Cardinal(direction);speed=Mathf.Max(.1f,data.projectileSpeed);radius=Mathf.Max(.05f,data.bubbleRadius);
@@ -17,15 +21,15 @@ namespace Prison.Runtime
         {
             if(owner==null){Destroy(gameObject);return;}
             if(!owner.IsAttemptRunning)return;
-            float dt=Mathf.Min(Time.fixedDeltaTime,lifetime);float distance=speed*dt;
-            var hit=Physics2D.CircleCast(transform.position,radius,facing,distance,(1<<8)|(1<<9));
+            float dt=Mathf.Min(Time.fixedDeltaTime,lifetime);Vector2 movement=Velocity*dt;float distance=movement.magnitude;var heading=distance>.00001f?movement/distance:facing;
+            var hit=Physics2D.CircleCast(transform.position,radius,heading,distance,(1<<8)|(1<<9));
             if(hit.collider!=null)
             {
                 var runner=hit.collider.GetComponentInParent<RunnerMotor>();
                 if(runner!=null){if(push)runner.ApplyImpulse(facing*impulse);else runner.Capture(captureTime);}
                 Destroy(gameObject);enabled=false;return;
             }
-            transform.position+=(Vector3)(facing*distance);lifetime-=Time.fixedDeltaTime;
+            transform.position+=(Vector3)movement;pullVelocity*=Mathf.Exp(-.5f*dt);lifetime-=Time.fixedDeltaTime;
             if(lifetime<=0){Destroy(gameObject);enabled=false;}
         }
     }

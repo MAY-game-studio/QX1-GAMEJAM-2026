@@ -21,6 +21,13 @@ namespace Prison.Runtime
         public float BuildViewBlend{get;private set;}
         public float ResultRemaining{get;private set;}
         private float resultElapsed;
+        public int DisplayRound=>(Match.RoundNumber+1)/2;
+        public int AttemptInRound=>(Match.RoundNumber-1)%2+1;
+        public bool MatchFinished=>Session.Phase==RoundPhase.Result&&Match.RoundNumber>=Mathf.Max(1,config.matchRounds)*2;
+        public bool ShowingDeath=>Session.Phase==RoundPhase.Result&&Session.LastResult.HasValue&&Session.LastResult.Value.Outcome!=AttemptOutcome.Arrived&&resultElapsed<config.deathPresentationDuration;
+        public bool IsMapTransition{get;private set;}
+        public float MapTurnProgress{get;private set;}
+        public Texture2D PreviousMapImage{get;private set;}
         public GameConfig Config => config;
         public TrapCatalog Catalog => catalog;
         public TrapShop Shop{get;private set;}
@@ -86,15 +93,17 @@ namespace Prison.Runtime
         private void Update()
         {
             if (Session == null) return;
-            BuildViewBlend=Mathf.MoveTowards(BuildViewBlend,Session.Phase==RoundPhase.Build||Session.Phase==RoundPhase.Ready?1:0,Time.unscaledDeltaTime/.45f);
+            BuildViewBlend=IsMapTransition?0:Mathf.MoveTowards(BuildViewBlend,Session.Phase==RoundPhase.Build||Session.Phase==RoundPhase.Ready?1:0,Time.unscaledDeltaTime/.45f);
             Input.Sample();
+            if(IsMapTransition){Input.Clear();return;}
             if (Scenes.IsLoading) { Input.Clear(); return; }
             if (Input.PausePressed) Session.TogglePause();
             if(Session.Phase==RoundPhase.Result)
             {
                 resultElapsed+=Time.unscaledDeltaTime;
-                ResultRemaining=Mathf.Max(0,config.resultDuration-resultElapsed);
-                if(ResultRemaining<=0||UnityEngine.Input.GetKeyDown(KeyCode.J)||UnityEngine.Input.GetKeyDown(KeyCode.Space))ContinueAfterResult();
+                float death=Session.LastResult.Value.Outcome==AttemptOutcome.Arrived?0:config.deathPresentationDuration;
+                ResultRemaining=Mathf.Max(0,config.resultDuration+death-resultElapsed);
+                if(!ShowingDeath&&((!MatchFinished&&ResultRemaining<=0)||UnityEngine.Input.GetKeyDown(KeyCode.J)||UnityEngine.Input.GetKeyDown(KeyCode.Space)))ContinueAfterResult();
                 Input.Clear();return;
             }
             if(Session.Phase==RoundPhase.Build){buildTurn.Tick(Time.deltaTime);if(TryStartFromBuild())return;}
@@ -121,7 +130,35 @@ namespace Prison.Runtime
             SelectedMapIndex=index;OpenSandbox();return true;
         }
         public bool ContinueAfterResult()
-        {if(Session.Phase!=RoundPhase.Result||Scenes.IsLoading||resultElapsed<.35f)return false;return Match.NextRound();}
+        {
+            if(Session.Phase!=RoundPhase.Result||Scenes.IsLoading||IsMapTransition||ShowingDeath||resultElapsed<.35f)return false;
+            if(MatchFinished){Session.ReturnToMenu();return true;}
+            if(Match.RoundNumber%(Mathf.Max(1,config.roundsPerMap)*2)==0&&Maps.Count>1){StartCoroutine(TurnMap());return true;}
+            return Match.NextRound();
+        }
+        private IEnumerator TurnMap()
+        {
+            IsMapTransition=true;MapTurnProgress=0;BuildViewBlend=0;
+            try
+            {
+                if(Camera.main!=null&&SystemInfo.graphicsDeviceType!=UnityEngine.Rendering.GraphicsDeviceType.Null)
+                {
+                    var camera=Camera.main;var oldTarget=camera.targetTexture;var oldRect=camera.rect;var active=RenderTexture.active;
+                    var texture=RenderTexture.GetTemporary(1280,720,24);camera.targetTexture=texture;camera.rect=new Rect(0,0,1,1);camera.Render();RenderTexture.active=texture;
+                    PreviousMapImage=new Texture2D(1280,720,TextureFormat.RGB24,false);PreviousMapImage.ReadPixels(new Rect(0,0,1280,720),0,0);PreviousMapImage.Apply();
+                    camera.targetTexture=oldTarget;camera.rect=oldRect;RenderTexture.active=active;RenderTexture.ReleaseTemporary(texture);
+                }
+                int next=(SelectedMapIndex+1)%Maps.Count;
+                for(int i=0;i<Maps.Count&&Maps[next].Error!=null;i++)next=(next+1)%Maps.Count;
+                SelectedMapIndex=next;CurrentMap=ConfigMapFile.Load(SelectedMap.Path);
+                yield return Scenes.Load(config.sandboxScene);
+                float elapsed=0;
+                while(elapsed<NotebookMenu.TurnDuration){elapsed+=Time.unscaledDeltaTime;MapTurnProgress=Mathf.Clamp01(elapsed/NotebookMenu.TurnDuration);yield return null;}
+                elapsed=0;while(elapsed<config.mapPreviewDuration){elapsed+=Time.unscaledDeltaTime;yield return null;}
+                Match.NextRound();
+            }
+            finally{IsMapTransition=false;MapTurnProgress=0;if(PreviousMapImage!=null)Destroy(PreviousMapImage);PreviousMapImage=null;}
+        }
         public bool SelectMap(int index)
         {
             if(Session.Phase!=RoundPhase.MainMenu||Scenes.IsLoading||index<0||index>=Maps.Count)return false;

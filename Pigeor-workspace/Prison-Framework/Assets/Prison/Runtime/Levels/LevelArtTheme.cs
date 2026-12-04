@@ -23,11 +23,11 @@ namespace Prison.Runtime
                 renderer.sprite=upperPlatform!=null&&box.bounds.min.y>=upperPlatformBottom*map.cellSize-.01f?upperPlatform:box.bounds.max.y<=lowerTerrainTop*map.cellSize+.01f?grass:wood;renderer.color=Color.white;renderer.drawMode=SpriteDrawMode.Sliced;
                 visual.localScale=Vector3.one;visual.localPosition=Vector3.zero;renderer.size=box.size;renderer.sortingOrder=0;
             }
-            if(goal!=null&&flag!=null)
+            if(goal!=null)
             {
                 var old=goal.transform.Find("Finish Gate");if(old!=null)old.gameObject.SetActive(false);
-                var drawing=new GameObject("Red finish flag");drawing.transform.SetParent(transform,false);var renderer=drawing.AddComponent<SpriteRenderer>();renderer.sprite=flag;renderer.sortingOrder=2;
-                var info=map.level;var dimensions=new Vector2(3.4f,5);var bottom=info.goalCenter-Vector2.up*info.goalSize.y*.5f;Fit(renderer,bottom+Vector2.up*dimensions.y*.5f,dimensions);
+                var drawing=new GameObject("Cookie goal");drawing.transform.SetParent(transform,false);var renderer=drawing.AddComponent<SpriteRenderer>();renderer.sprite=GoalZone.CookieSprite;renderer.sortingOrder=2;
+                var info=map.level;var dimensions=new Vector2(3.4f,3.4f);var bottom=info.goalCenter-Vector2.up*info.goalSize.y*.5f;Fit(renderer,bottom+Vector2.up*dimensions.y*.5f,dimensions);
             }
             foreach(var camera in FindObjectsOfType<MapCamera>())camera.GetComponent<Camera>().backgroundColor=paperColor;
         }

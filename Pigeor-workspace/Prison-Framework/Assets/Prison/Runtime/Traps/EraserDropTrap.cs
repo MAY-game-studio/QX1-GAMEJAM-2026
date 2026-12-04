@@ -5,7 +5,8 @@ namespace Prison.Runtime
     {
         [SerializeField] private SpriteRenderer supportGraphic, eraserGraphic;
         [SerializeField] private Rigidbody2D stone;
-        private bool dropped;
+        private bool dropped,landed,fallingBeforePhysics;
+        public bool IsFalling=>dropped&&!landed&&stone!=null&&stone.velocity.y<-.5f;
         public bool HasDropped => dropped;
         public Rigidbody2D Stone => stone;
         public Sprite SupportSprite => supportGraphic == null ? null : supportGraphic.sprite;
@@ -14,7 +15,7 @@ namespace Prison.Runtime
         public void Configure(SpriteRenderer support, SpriteRenderer eraser, Rigidbody2D body) { supportGraphic=support;eraserGraphic=eraser;stone=body; }
         public override void ResetAttempt()
         {
-            base.ResetAttempt();dropped=false;
+            base.ResetAttempt();dropped=landed=false;
             var supportSize=new Vector2(definition.supportWidth,definition.supportHeight);
             var supportCenter=Vector2.down*definition.supportHeight*.5f;
             if(supportGraphic!=null)SizeGraphic(supportGraphic,supportCenter,supportSize);
@@ -42,12 +43,18 @@ namespace Prison.Runtime
         {
             if(stone==null)return;
             stone.simulated=Running;
-            if(!Running)return;
+            if(!Running)return;fallingBeforePhysics=IsFalling;
             var hitbox=stone.GetComponent<BoxCollider2D>();
-            if(hitbox!=null)KillInBox(hitbox.bounds.center,hitbox.bounds.size);
+            if(IsFalling&&hitbox!=null)KillInBox(hitbox.bounds.center,hitbox.bounds.size);
             if(stone.velocity.y < -35)stone.velocity=new Vector2(stone.velocity.x,-35);
         }
         public void OnStoneContact(Collider2D other)
-        { if(Running&&other.GetComponentInParent<RunnerMotor>()!=null)HitRunner(); }
+        { if(Running&&IsFalling&&other.GetComponentInParent<RunnerMotor>()!=null)HitRunner(); }
+        public void OnStoneCollision(Collision2D collision)
+        {
+            bool falling=fallingBeforePhysics&&!landed;
+            if(collision.collider.GetComponentInParent<RunnerMotor>()!=null){if(Running&&falling)foreach(var contact in collision.contacts)if(contact.normal.y>.5f){HitRunner();break;}return;}
+            if(dropped)foreach(var contact in collision.contacts)if(contact.normal.y>.5f){landed=true;break;}
+        }
     }
 }

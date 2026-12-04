@@ -69,7 +69,12 @@ namespace Prison.Runtime
             seconds += Time.deltaTime;
             if (runner.Feet.y < (level != null ? level.fallLimit : -5)) End(AttemptOutcome.Fell);
         }
-        public void End(AttemptOutcome outcome) { GameBootstrap.Instance.Session.Finish(outcome, seconds); }
+        public void End(AttemptOutcome outcome)
+        {
+            if(!GameBootstrap.Instance.Session.IsRunning)return;
+            if(outcome==AttemptOutcome.Fell&&Camera.main!=null){var point=Camera.main.ViewportToWorldPoint(new Vector3(.5f,.12f,10));runner.ResetRunner(new Vector2(runner.Feet.x,point.y));}
+            GameBootstrap.Instance.Session.Finish(outcome, seconds);
+        }
         private void OnDestroy() { subscription?.Dispose(); if (GameBootstrap.Instance != null) GameBootstrap.Instance.DetachArena(this);if(level!=null)Destroy(level);if(runtimeMap!=null)Destroy(runtimeMap); }
     }
 }

@@ -13,13 +13,16 @@ namespace Prison.Runtime
         private int round;
         public IReadOnlyList<TrapDefinition> Offers=>offers;
         public int Revision{get;private set;}
+        public bool ChoiceTaken{get;private set;}
+        public bool Choose(TrapDefinition definition){if(ChoiceTaken||Array.IndexOf(offers,definition)<0)return false;ChoiceTaken=true;Revision++;return true;}
         public bool HasPool=>pool.Length>0;
         public TrapShop(TrapDefinition[] pool,int slots,Func<int,int> randomIndex=null)
         {this.pool=Array.FindAll(pool??new TrapDefinition[0],d=>d!=null&&d.prefab!=null);this.slots=Mathf.Clamp(slots,1,3);this.randomIndex=randomIndex??(count=>UnityEngine.Random.Range(0,count));}
-        public void Reset(){round=0;offers=new TrapDefinition[0];Revision++;}
+        public void Reset(){ChoiceTaken=false;round=0;offers=new TrapDefinition[0];Revision++;}
         public void EnsureRound(int number){if(number==round&&offers.Length>0)return;round=number;Draw();}
         public void Draw()
         {
+            ChoiceTaken=false;
             if(!HasPool){offers=new TrapDefinition[0];Revision++;return;}
             var next=new TrapDefinition[slots];
             for(int i=0;i<slots;i++)next[i]=pool[Mathf.Clamp(randomIndex(pool.Length),0,pool.Length-1)];

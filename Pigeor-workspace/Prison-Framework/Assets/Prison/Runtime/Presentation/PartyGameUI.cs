@@ -7,6 +7,7 @@ namespace Prison.Runtime
         private GameBootstrap game;
         private readonly NotebookMenu notebook=new NotebookMenu();
         private bool wasMenu=true;
+        private readonly NotebookMenu mapNotebook=new NotebookMenu();
         private readonly NotebookResultMenu resultMenu=new NotebookResultMenu();
         private readonly NotebookPauseMenu pauseMenu=new NotebookPauseMenu();
         public NotebookPauseMenu PauseMenu=>pauseMenu;
@@ -22,7 +23,7 @@ namespace Prison.Runtime
         private const float Width = 1280, Height = 720;
         private void Awake() { pauseMenu.Prepare(); var cameraObject=new GameObject("Notebook Menu Camera");cameraObject.transform.SetParent(transform,false);menuCamera=cameraObject.AddComponent<Camera>();menuCamera.cullingMask=0;menuCamera.depth=-100;menuCamera.clearFlags=CameraClearFlags.SolidColor;menuCamera.backgroundColor=new Color(.76f,.73f,.65f);game = GetComponent<GameBootstrap>();notebook.Bind(game);game.RotatePlacementRequested+=RotatePlacement;pixel = Texture2D.whiteTexture; font = Font.CreateDynamicFontFromOSFont(new[] { "Microsoft YaHei", "SimHei", "Arial" }, 18); }
         private void Update(){if(menuCamera!=null)menuCamera.enabled=game.Session!=null&&(game.Session.Phase==RoundPhase.MainMenu||game.BuildViewBlend>0);UpdateHud();}
-        private void OnDestroy(){pauseMenu.Close(game);pauseMenu.Dispose();notebook.Dispose();DisposeHud();if(game!=null)game.RotatePlacementRequested-=RotatePlacement;}
+        private void OnDestroy(){pauseMenu.Close(game);pauseMenu.Dispose();notebook.Dispose();mapNotebook.Dispose();DisposeHud();if(game!=null)game.RotatePlacementRequested-=RotatePlacement;}
         private void RotatePlacement()
         {
             if(selection<0||selection>=game.Shop.Offers.Count||!game.Shop.Offers[selection].directional)return;
@@ -54,11 +55,12 @@ namespace Prison.Runtime
                     case RoundPhase.Build: break;
                     case RoundPhase.Ready: ReadyOverlay(); break;
                     case RoundPhase.Run: DrawTrapHints(); break;
-                    case RoundPhase.Result: ResultOverlay(); break;
+                    case RoundPhase.Result: if(!game.ShowingDeath&&!game.IsMapTransition)ResultOverlay(); break;
                     case RoundPhase.Pause: PauseOverlay(); break;
                 }
             }
-            if (game.Scenes.IsLoading) { Box(new Rect(0,0,Width,Height), new Color(.025f,.04f,.07f,.98f)); Text(new Rect(450,320,600,80), "正在载入试验场…", 28, accent); }
+            if(game.IsMapTransition&&game.PreviousMapImage!=null&&game.MapTurnProgress<1)GUI.DrawTexture(new Rect(0,0,1280,720),mapNotebook.RenderMapFold(game.PreviousMapImage,game.MapTurnProgress),ScaleMode.StretchToFill,true);
+            if (game.Scenes.IsLoading&&!game.IsMapTransition) { Box(new Rect(0,0,Width,Height), new Color(.025f,.04f,.07f,.98f)); Text(new Rect(450,320,600,80), "正在载入试验场…", 28, accent); }
             if (!string.IsNullOrEmpty(game.Error)) Text(new Rect(30,675,1200,40), game.Error, 16, Color.red);
             GUI.matrix = old;
         }
@@ -85,7 +87,8 @@ namespace Prison.Runtime
         private void Outline(Rect world,Color color,bool fill=true)
         {
             Rect r=WorldRect(world);if(fill)Box(r,new Color(color.r,color.g,color.b,.10f));
-            Box(new Rect(r.x,r.y,r.width,2),color);Box(new Rect(r.x,r.yMax-2,r.width,2),color);Box(new Rect(r.x,r.y,2,r.height),color);Box(new Rect(r.xMax-2,r.y,2,r.height),color);
+            Box(new Rect(r.x-2,r.y-2,r.width+4,4),Color.white);Box(new Rect(r.x-2,r.yMax-2,r.width+4,4),Color.white);Box(new Rect(r.x-2,r.y,4,r.height),Color.white);Box(new Rect(r.xMax-2,r.y,4,r.height),Color.white);
+            Box(new Rect(r.x,r.y,r.width,3),color);Box(new Rect(r.x,r.yMax-3,r.width,3),color);Box(new Rect(r.x,r.y,3,r.height),color);Box(new Rect(r.xMax-3,r.y,3,r.height),color);
         }
         private void DrawSprite(Sprite sprite,Rect rectangle,Color color,bool fit=false,bool mirror=false)
         {

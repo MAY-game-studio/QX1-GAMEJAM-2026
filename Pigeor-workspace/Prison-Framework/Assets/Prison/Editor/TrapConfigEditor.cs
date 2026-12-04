@@ -48,7 +48,7 @@ namespace Prison.Editor
                     else{Draw(root,"burstDuration");Draw(root,"cooldown");EditorGUILayout.PropertyField(root.FindPropertyRelative("force"),new GUIContent("单泡泡推动速度"));}
                 }
                 else if(data.prefab is PencilTrap)foreach(var name in new[]{"extendedHeight","delay","retractTime","cooldown"})Draw(root,name);
-                else if(data.prefab is BlackHoleTrap){}
+                else if(data.prefab is BlackHoleTrap){Draw(root,"attractionDuration");Draw(root,"cooldown");}
                 else if(data.prefab is EraserDropTrap)Draw(root,"fallAcceleration");
                 else if(data.prefab is AdhesiveTapeTrap)Draw(root,"slowMultiplier");
                 else if(data.prefab is TapePendulumTrap)foreach(var name in new[]{"ropeMinLength","ropeMaxLength","swingAngle","swingPeriod"})Draw(root,name);

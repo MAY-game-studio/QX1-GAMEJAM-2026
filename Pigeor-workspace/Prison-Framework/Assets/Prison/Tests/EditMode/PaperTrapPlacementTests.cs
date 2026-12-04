@@ -33,7 +33,7 @@ namespace Prison.Tests
         public void PencilPlacementChecksSixCellsInsteadOfFullExtension(float freeHeight,bool expected)
         {
             AddCeiling(freeHeight);
-            Assert.AreEqual(new Rect(X-1.5f,0,3,6),TrapPlacementService.BoundsFor(pencil,new Vector2(X,0),true));
+            Assert.AreEqual(new Rect(X-pencil.placementArea.size.x*.5f,0,pencil.placementArea.size.x,6),TrapPlacementService.BoundsFor(pencil,new Vector2(X,0),true));
             Assert.AreEqual(expected,service.CanPlace(pencil,new Vector2(X,0),1.2f,4.5f,out var reason),reason);
             if(!expected)StringAssert.Contains("6 格净空",reason);
         }
@@ -49,7 +49,7 @@ namespace Prison.Tests
             var definitions=new[]{"Pencil","BlackHole","Eraser"}.Select(id=>AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Config/"+id+".prefab").GetComponent<TrapConfig>().parameters).ToArray();
             Assert.AreEqual(3,definitions.Length);Assert.AreEqual(10,definitions.Sum(d=>d.cost));
             foreach(var d in definitions){Assert.NotNull(d.prefab);Assert.NotNull(d.icon);Assert.Greater(d.icon.rect.width,100);}
-            Assert.AreEqual(TrapCategory.Manual,definitions[0].category);Assert.AreEqual(TrapCategory.Fixed,definitions[1].category);Assert.AreEqual(TrapCategory.Manual,definitions[2].category);
+            Assert.AreEqual(TrapCategory.Manual,definitions[0].category);Assert.AreEqual(TrapCategory.Manual,definitions[1].category);Assert.AreEqual(TrapCategory.Manual,definitions[2].category);
             Assert.AreEqual(new Vector2(9,9),definitions[1].influenceSize);
             Assert.AreEqual(2,AssetDatabase.LoadAllAssetsAtPath("Assets/Prison/Art/Traps/PencilSheet.png").OfType<Sprite>().Count());
             Assert.AreEqual(2,AssetDatabase.LoadAllAssetsAtPath("Assets/Prison/Art/Traps/EraserSheet.png").OfType<Sprite>().Count());

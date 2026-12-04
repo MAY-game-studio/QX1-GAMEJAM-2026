@@ -6,6 +6,7 @@ namespace Prison.Runtime
     [RequireComponent(typeof(Animator),typeof(SpriteRenderer))]
     public sealed class RunnerAnimationView:MonoBehaviour
     {
+        [SerializeField] private Sprite standingReference, crouchingReference;
         private Animator animator;
         private SpriteRenderer drawing;
         private RunnerMotor motor;
@@ -15,6 +16,22 @@ namespace Prison.Runtime
         private bool dead;
         public Animator Animator=>animator;
         private void Awake(){animator=GetComponent<Animator>();drawing=GetComponent<SpriteRenderer>();motor=GetComponentInParent<RunnerMotor>();}
+        public void ConfigureReferences(Sprite standing, Sprite crouching){standingReference=standing;crouchingReference=crouching;}
+        // Scale from stable pose references, never the changing animation frame.
+        // This preserves foot anchoring and the larger death silhouette.
+        public void SyncDimensions()
+        {
+            if(motor==null||drawing==null)return;
+            if(standingReference==null)standingReference=drawing.sprite;
+            var reference=motor.IsCrouching&&crouchingReference!=null?crouchingReference:standingReference;
+            if(reference==null)return;
+            var bounds=reference.bounds;var size=motor.CurrentSize;
+            var scale=new Vector3(size.x/Mathf.Max(.001f,bounds.size.x),size.y/Mathf.Max(.001f,bounds.size.y),1);
+            transform.localScale=scale;
+            float centerX=drawing.flipX?-bounds.center.x:bounds.center.x;
+            transform.localPosition=new Vector3(-centerX*scale.x,-bounds.min.y*scale.y,0);
+        }
+        private void LateUpdate(){SyncDimensions();}
         private void Start()
         {
             if(motor==null){enabled=false;return;}
@@ -22,6 +39,7 @@ namespace Prison.Runtime
             game=GameBootstrap.Instance;
             if(game!=null){subscription=game.Events.Subscribe<PhaseChanged>(OnPhase);OnPhase(new PhaseChanged(game.Session.Phase));}
             else ResetPresentation();
+            SyncDimensions();
         }
         private void ResetPresentation()
         {

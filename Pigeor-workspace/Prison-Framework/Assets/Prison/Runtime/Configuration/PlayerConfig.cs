@@ -24,9 +24,13 @@ namespace Prison.Runtime
         [Header("经济与回合（临时规则）")]
         [InspectorName("双方初始金币"),Min(0)]public int startingCoins=10;
         [InspectorName("每回合双方收入"),Min(0)]public int roundIncome=2;
-        [InspectorName("通关分数"),Min(0)]public int goalScore=1;
+        [InspectorName("每次获胜得分"),Min(0)]public int goalScore=1;
         [InspectorName("刷新一轮价格"),Min(0)]public int refreshCost=2;
         [InspectorName("结算展示时长（秒）"),Min(.5f)]public float resultDuration=4;
+        [InspectorName("失败死亡动作展示（秒）"),Min(.5f)]public float deathPresentationDuration=1.5f;
+        [InspectorName("整局回合数（双方各扮演一次）"),Min(1)]public int matchRounds=6;
+        [InspectorName("每张地图回合数"),Min(1)]public int roundsPerMap=3;
+        [InspectorName("换图后全屏停留（秒）"),Min(0)]public float mapPreviewDuration=2;
         [InspectorName("布置阶段时长（秒）"),Min(1)]public float buildDuration=60;
         [InspectorName("涂改带价格（每回合一次）"),Min(0)]public int correctionTapeCost=5;
         [InspectorName("每轮陷阱选项数"),Range(1,3)]public int shopSlots=3;

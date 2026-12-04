@@ -8,11 +8,11 @@ namespace Prison.Runtime
         private readonly Color ink=new Color(.24f,.27f,.23f),red=new Color(.60f,.25f,.22f),green=new Color(.25f,.49f,.38f),cream=new Color(.98f,.96f,.87f);
         public void Draw(GameBootstrap game,Font menuFont)
         {
-            font=menuFont;var result=game.Session.LastResult.Value;bool runnerWon=result.Outcome==AttemptOutcome.Arrived;Color color=runnerWon?green:red;
+            font=menuFont;var result=game.Session.LastResult.Value;int winner=game.MatchFinished?(game.Match.Player(1).Score==game.Match.Player(2).Score?0:game.Match.Player(1).Score>game.Match.Player(2).Score?1:2):result.Winner;bool runnerWon=winner==result.Runner;Color color=runnerWon?green:red;
             var paper=Resources.Load<Texture2D>("Menu/NotebookFront");Fill(new Rect(0,0,1280,720),cream);if(paper!=null)GUI.DrawTexture(new Rect(0,0,1280,720),paper,ScaleMode.StretchToFill);
             Border(new Rect(14,9,1252,702),red,2);
-            Label(new Rect(300,46,680,64),"P"+result.Winner+"  本回合获胜！",42,color);
-            Label(new Rect(310,110,660,40),runnerWon?"小恐龙到达红旗！":"邪恶铅笔头守住了这一页！",24,ink);
+            Label(new Rect(300,46,680,64),game.MatchFinished?(game.Match.Player(1).Score==game.Match.Player(2).Score?"本局平局！":"P"+(game.Match.Player(1).Score>game.Match.Player(2).Score?1:2)+"  本局获胜！"):"P"+result.Winner+"  本次对局获胜！",42,color);
+            Label(new Rect(310,110,660,40),game.MatchFinished?"双方已完成各 6 次角色与陷阱对局":runnerWon?"小恐龙吃到曲奇！":"邪恶铅笔头守住了这一页！",24,ink);
             var card=new Rect(344,184,560,390);Fill(new Rect(card.x+7,card.y+9,card.width,card.height),new Color(0,0,0,.10f));Fill(card,cream);Border(card,red,2);
             Platform(new Rect(714,200,250,31));Platform(new Rect(122,464,290,31));
             for(int side=-1;side<=1;side+=2)for(int i=0;i<3;i++)
@@ -24,11 +24,11 @@ namespace Prison.Runtime
                 else Label(new Rect(490,275,300,200),"小恐龙",48,green);
             }
             else DrawPencil(new Rect(565,255,150,262));
-            Label(new Rect(404,520,440,35),"获胜者：P"+result.Winner+" · "+(runnerWon?"角色方":"陷阱方"),27,color);
+            Label(new Rect(404,520,440,35),game.MatchFinished?(winner==0?"双方分数相同":"本局获胜者：P"+winner):"获胜者：P"+winner+" · "+(runnerWon?"角色方":"陷阱方"),27,color);
             var p1=game.Match.Player(1);var p2=game.Match.Player(2);
             Label(new Rect(260,585,760,30),"P1  "+p1.Score+" 分 / "+p1.Coins+" 金币       P2  "+p2.Score+" 分 / "+p2.Coins+" 金币",20,ink);
-            Label(new Rect(340,622,600,29),"下一轮交换身份 · "+Mathf.CeilToInt(game.ResultRemaining)+" 秒后继续",20,ink);
-            if(Button(new Rect(510,661,260,37),"J / 空格 · 进入下一轮"))game.ContinueAfterResult();
+            Label(new Rect(340,622,600,29),game.MatchFinished?game.Config.matchRounds+" 回合已结束 · J / 空格返回主菜单":"下一场交换身份 · "+Mathf.CeilToInt(game.ResultRemaining)+" 秒后继续",20,ink);
+            if(Button(new Rect(510,661,260,37),game.MatchFinished?"J / 空格 · 返回主菜单":"J / 空格 · 继续"))game.ContinueAfterResult();
             if(Button(new Rect(1040,39,195,39),"返回主菜单"))game.Session.ReturnToMenu();
         }
         private void Platform(Rect r){Fill(new Rect(r.x+4,r.y+5,r.width,r.height),new Color(0,0,0,.12f));Fill(r,new Color(.66f,.48f,.32f));Border(r,ink,2);Line(new Vector2(r.x+7,r.y+11),new Vector2(r.xMax-6,r.y+9),new Color(.41f,.29f,.22f),2);}

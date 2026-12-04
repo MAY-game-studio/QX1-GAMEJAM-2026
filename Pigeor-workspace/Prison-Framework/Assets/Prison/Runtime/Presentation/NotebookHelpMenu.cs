@@ -45,7 +45,7 @@ namespace Prison.Runtime
             if(document!=null)return;var file=Resources.Load<TextAsset>("Menu/HelpPages");
             if(file!=null)document=JsonUtility.FromJson<HelpDocument>(file.text);
             if(document==null||document.pages==null||document.pages.Length==0)
-                document=new HelpDocument{pages=new[]{new HelpPage{title="游戏帮助",subtitle="两位玩家轮流扮演角色方与陷阱方。",leftTitle="P1",leftBody="WASD 操作\nJ 确认 / 激活",rightTitle="P2",rightBody="方向键操作\n空格 确认 / 激活",dinosaurLine="去红旗那里！",pencilLine="这页还在写呢。",aside="一起翻页吧！"}}};
+                document=new HelpDocument{pages=new[]{new HelpPage{title="游戏帮助",subtitle="两位玩家轮流扮演角色方与陷阱方。",leftTitle="P1",leftBody="WASD 操作\nJ 确认 / 激活",rightTitle="P2",rightBody="方向键操作\n空格 确认 / 激活",dinosaurLine="去吃曲奇吧！",pencilLine="这页还在写呢。",aside="一起翻页吧！"}}};
         }
         private void EnsureArt()
         {

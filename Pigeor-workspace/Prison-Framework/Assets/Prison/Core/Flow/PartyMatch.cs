@@ -39,7 +39,7 @@ namespace Prison.Core
         }
         private void OnResult(AttemptResult result)
         {
-            if (result.Outcome == AttemptOutcome.Arrived) Player(result.Runner).Score += goalScore;
+            Player(result.Winner).Score += goalScore;
             foreach (var player in players) player.Coins += roundIncome;
         }
         public bool NextRound()
