@@ -61,7 +61,7 @@ MonoBehaviour:
     placement: 0
     supportWidth: 1
     supportHeight: 3
-    icon: {fileID: -1766965253052378849, guid: f4140c9a03279614fa712304e73fdba8, type: 3}
+    icon: {fileID: 21300000, guid: 193278b6d893c8e4ba6b276aba5e836a, type: 3}
     description: "手动喷射直线气泡推动角色。确认位置后用方向键选择朝向。"
     extendedHeight: 9
     retractTime: 1.6

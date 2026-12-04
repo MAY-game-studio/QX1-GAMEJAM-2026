@@ -8,7 +8,7 @@ namespace Prison.Runtime
         public bool IsAttracting=>activeRemaining>0;
         public override float CooldownRemaining=>cooldown;
         public override string ControlStatus=>IsAttracting?"吸引中":base.ControlStatus;
-        public override bool Activate(){if(!Running||IsAttracting||cooldown>0)return false;activeRemaining=Mathf.Max(.1f,definition.attractionDuration);return true;}
+        public override bool Activate(){if(!Running||IsAttracting||cooldown>0)return false;activeRemaining=Mathf.Max(.1f,definition.attractionDuration);GameAudio.Play(SoundCue.Trigger);return true;}
         private readonly Collider2D[] nearby = new Collider2D[128];
         private readonly HashSet<Rigidbody2D> affected = new HashSet<Rigidbody2D>();
         public override void ResetAttempt()

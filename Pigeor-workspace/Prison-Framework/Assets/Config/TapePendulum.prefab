@@ -61,7 +61,7 @@ MonoBehaviour:
     placement: 0
     supportWidth: 0.4
     supportHeight: 3
-    icon: {fileID: -8806510071090780332, guid: 2063d76fd576a2c41939a0789c424dab, type: 3}
+    icon: {fileID: 21300000, guid: 2b6177ffa7d97914eaa1f272eea1ae10, type: 3}
     description: "\u60AC\u6302\u5728\u5929\u82B1\u677F\u4E0B\uFF0C\u81EA\u52A8\u5FAA\u73AF\u6446\u52A8\uFF0C\u78B0\u5230\u89D2\u8272\u5373\u5931\u8D25\u3002"
     extendedHeight: 9
     retractTime: 1.6

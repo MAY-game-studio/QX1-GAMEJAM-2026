@@ -61,7 +61,7 @@ MonoBehaviour:
     placement: 0
     supportWidth: 1
     supportHeight: 3
-    icon: {fileID: -7686692139785606271, guid: 7722c2aa53a06cc438d68cfadee0ab26, type: 3}
+    icon: {fileID: 21300000, guid: e9b5fb8ad8acffa4487e6ad192fae27d, type: 3}
     description: "黑洞：仅牵引范围内的角色和动态物体，接触中心不致死；吸力可在配置中即时调试。"
     extendedHeight: 9
     retractTime: 1.6

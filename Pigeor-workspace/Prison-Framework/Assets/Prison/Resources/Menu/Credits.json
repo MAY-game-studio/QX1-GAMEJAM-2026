@@ -1,0 +1,11 @@
+{
+  "title": "制作人员",
+  "entries": [
+    { "role": "策划", "name": "" },
+    { "role": "程序", "name": "" },
+    { "role": "美术与动画", "name": "" },
+    { "role": "音效", "name": "" },
+    { "role": "背景音乐", "name": "Happy Clappy Loop" }
+  ],
+  "note": "感谢每位参与制作与测试的伙伴。"
+}

@@ -37,7 +37,7 @@ namespace Prison.Runtime
             if(!Running||dropped||stone==null)return false;
             dropped=true;stone.simulated=true;stone.bodyType=RigidbodyType2D.Dynamic;
             stone.gravityScale=definition.fallAcceleration/Mathf.Max(.01f,Mathf.Abs(Physics2D.gravity.y));
-            stone.velocity=Vector2.down*2;stone.WakeUp();return true;
+            stone.velocity=Vector2.down*2;stone.WakeUp();GameAudio.Play(SoundCue.Trigger);return true;
         }
         private void FixedUpdate()
         {

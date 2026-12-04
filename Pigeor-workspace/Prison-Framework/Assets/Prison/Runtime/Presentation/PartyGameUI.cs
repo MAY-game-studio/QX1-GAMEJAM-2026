@@ -35,7 +35,7 @@ namespace Prison.Runtime
         private bool Button(Rect r, string text, bool primary = false)
         {
             Color before = GUI.backgroundColor; GUI.backgroundColor = primary ? new Color(.3f,.8f,.85f) : new Color(.2f,.28f,.4f);
-            bool pressed = GUI.Button(r, text); GUI.backgroundColor = before; return pressed;
+            bool pressed = GUI.Button(r, text); GUI.backgroundColor = before;if(pressed)GameAudio.Play(SoundCue.Click); return pressed;
         }
         private string Keys(int player) => player == 1 ? "W 跳跃 · A / D 移动 · S 蹲下" : "↑ 跳跃 · ← / → 移动 · ↓ 蹲下";
         private void OnGUI()

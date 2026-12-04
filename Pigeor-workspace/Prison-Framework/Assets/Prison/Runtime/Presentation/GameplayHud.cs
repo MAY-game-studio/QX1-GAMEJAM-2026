@@ -95,6 +95,7 @@ namespace Prison.Runtime
         public void InteractBuild(int player)
         {
             if(player<1||player>2||!game.CanEditBuild(player)||game.Arena==null)return;
+            GameAudio.Play(SoundCue.Click);
             switch(focus[player-1])
             {
                 case BuildFocus.Confirm:game.ConfirmBuild(player);if(player==game.Session.Trapper)selection=-1;break;
@@ -110,8 +111,8 @@ namespace Prison.Runtime
                 default:
                     if(game.Shop.ChoiceTaken){notice="本组贴纸已三选一，可刷新新的一组";return;}
                     selection=(int)focus[player-1];if(selection>=game.Shop.Offers.Count)return;
-                    if(!game.Match.CanBuy(player,game.Shop.Offers[selection].cost)){notice="金币不足";selection=-1;return;}
-                    placementFacing=Vector2.right;focus[player-1]=BuildFocus.Position;notice="方向键移动，确认位置";break;
+                    if(!game.Match.CanBuy(player,game.Shop.Offers[selection].cost)){notice="金币不足";selection=-1;GameAudio.Play(SoundCue.Invalid);return;}
+                    GameAudio.Play(SoundCue.Peel);placementFacing=Vector2.right;focus[player-1]=BuildFocus.Position;notice="方向键移动，确认位置";break;
             }
         }
         private TrapActor FirstTrap(){foreach(var actor in game.Arena.Traps.Actors)if(actor!=null)return actor;return null;}
@@ -120,13 +121,13 @@ namespace Prison.Runtime
         private void ConfirmPosition()
         {
             if(!Selected(out var definition))return;
-            if(!game.Arena.Traps.TryGetAnchor(definition,cursor,out lockedAnchor,out notice))return;
+            if(!game.Arena.Traps.TryGetAnchor(definition,cursor,out lockedAnchor,out notice)){GameAudio.Play(SoundCue.Invalid);return;}
             if(definition.directional)
             {
                 bool available=false;
                 foreach(var facing in new[]{Vector2.right,Vector2.up,Vector2.left,Vector2.down})
                     if(!game.Arena.Level.IsProtected(lockedAnchor)&&game.Arena.Traps.CanPlace(definition,lockedAnchor,game.Config.placementSpacing,game.Config.manualSpacing,out notice,facing)){available=true;break;}
-                if(!available){notice="此处没有可放置的方向，请调整位置";return;}
+                if(!available){notice="此处没有可放置的方向，请调整位置";GameAudio.Play(SoundCue.Invalid);return;}
                 focus[game.Session.Trapper-1]=BuildFocus.Direction;placementFacing=Vector2.right;notice="位置已确定 · 方向键选择朝向，再次确认放置";
             }
             else FinishPlacement();
@@ -140,7 +141,7 @@ namespace Prison.Runtime
         private void CancelPlacement(){focus[game.Session.Trapper-1]=(BuildFocus)Mathf.Max(0,selection);selection=-1;notice="已返回选项";}
         private void EnsureHudArt()
         {
-            if(hudCircle!=null)return;hudPaper=Resources.Load<Texture2D>("Menu/NotebookFront");
+            if(hudCircle!=null)return;hudPaper=(Resources.Load<Texture2D>("ArtPack/Menu/Front")??Resources.Load<Texture2D>("Menu/NotebookFront"));
             const int n=128;hudCircle=new Texture2D(n,n,TextureFormat.RGBA32,false){hideFlags=HideFlags.HideAndDontSave};var colors=new Color[n*n];
             for(int y=0;y<n;y++)for(int x=0;x<n;x++){float d=new Vector2(x+.5f-n*.5f,y+.5f-n*.5f).magnitude/(n*.5f);colors[y*n+x]=new Color(1,1,1,1-Mathf.SmoothStep(0,1,Mathf.InverseLerp(.96f,.99f,d)));}
             hudCircle.SetPixels(colors);hudCircle.Apply();
@@ -159,8 +160,9 @@ namespace Prison.Runtime
             if(circle){Disc(new Rect(r.x-7,r.y-7,r.width+14,r.height+14),selected?c:ink);Disc(r,hover||selected?new Color(.96f,.88f,.64f):paperTint);}
             else {Paper(r);if(selected){Box(r,new Color(c.r,c.g,c.b,.16f));HudBorder(r,c,5);HudBorder(new Rect(r.x-3,r.y-3,r.width+6,r.height+6),Color.white,2);}if(hover)Box(r,new Color(.85f,.65f,.25f,.12f));}
             if(!enabled)Box(r,new Color(.65f,.65f,.6f,.23f));
-            if(selected)HudLabel(new Rect(r.x-2,r.y-22,r.width,22),"▶ P"+player+" 选中",18,c);
-            HudLabel(r,label,18,enabled?ink:new Color(.5f,.5f,.45f));
+            if(selected){PackArt.Draw(player==1?"UI/P1Right":"UI/P2Right",new Rect(r.x-46,r.center.y-15,40,30));HudLabel(new Rect(r.x-2,r.y-22,r.width,22),"▶ P"+player+" 选中",18,c);}
+            if(item==BuildFocus.Confirm)PackArt.Draw(player==1?"UI/P1Ready":"UI/P2Ready",new Rect(r.x+3,r.y+3,26,r.height-6));
+            if(item==BuildFocus.Tape){PackArt.Draw("UI/CorrectionTape",new Rect(r.x+20,r.y+8,r.width-40,44));HudLabel(new Rect(r.x,r.y+55,r.width,r.height-55),label,16,enabled?ink:new Color(.5f,.5f,.45f));}else HudLabel(r,label,18,enabled?ink:new Color(.5f,.5f,.45f));
             // Mouse clicks are an optional alternative; keyboard confirms are handled per player in Update.
             if(enabled&&hover&&Event.current.type==EventType.MouseDown&&Event.current.button==0){mouseToolPlayer=player;focus[player-1]=item;Event.current.Use();return true;}return false;
         }
@@ -179,7 +181,7 @@ namespace Prison.Runtime
                 GUI.matrix=saved*Matrix4x4.Translate(new Vector3(0,290*(1-t)));DrawBuildControls();GUI.matrix=saved;
                 if(game.Session.Phase==RoundPhase.Build&&t>.95f)DrawBuildMapTools();
                 Paper(new Rect(540,-55*(1-t)+8,200,40));HudLabel(new Rect(540,-55*(1-t)+8,200,40),"第 "+game.DisplayRound+" / "+game.Config.matchRounds+" 回合（"+game.AttemptInRound+"/2）",21);
-                var timer=new Rect(600,78,80,54);Disc(timer,new Color(.98f,.95f,.83f,.95f));HudLabel(timer,Mathf.CeilToInt(game.BuildTurn.Remaining)+" 秒",20,game.BuildTurn.Remaining<=10?p2Ink:ink);
+                var timer=new Rect(600,78,80,54);Disc(timer,new Color(.98f,.95f,.83f,.95f));PackArt.Draw("UI/Timer",new Rect(timer.x-32,timer.y+8,32,37));PackArt.Number(Mathf.CeilToInt(game.BuildTurn.Remaining),new Rect(timer.x+10,timer.y+5,60,42));
             }
             else if(game.Session.Phase==RoundPhase.Run||game.Session.Phase==RoundPhase.Pause)
             {
@@ -197,26 +199,28 @@ namespace Prison.Runtime
             float x=player==1?25:1045;bool runner=game.Session.Runner==player;var color=player==1?p1Ink:p2Ink;
             var avatar=new Rect(x+36,22,138,138);Disc(new Rect(avatar.x-3,avatar.y-3,144,144),color);Disc(avatar,paperTint);
             Sprite sprite=null;
-            if(runner&&game.Arena!=null){var view=game.Arena.Runner.GetComponentInChildren<RunnerAnimationView>();if(view!=null)sprite=view.GetComponentInChildren<SpriteRenderer>().sprite;}
-            if(!runner)foreach(var d in game.Catalog.definitions)if(d.prefab is PencilTrap){sprite=d.icon;break;}
+            sprite=PackArt.Sprite(runner?"UI/RunnerAvatar":"UI/TrapperAvatar");
+            if(sprite==null&&runner&&game.Arena!=null){var view=game.Arena.Runner.GetComponentInChildren<RunnerAnimationView>();if(view!=null)sprite=view.GetComponentInChildren<SpriteRenderer>().sprite;}
+            if(sprite==null&&!runner)foreach(var d in game.Catalog.definitions)if(d.prefab is PencilTrap){sprite=d.icon;break;}
             DrawSprite(sprite,new Rect(avatar.x+28,avatar.y+10,82,92),Color.white,true);
             HudLabel(new Rect(avatar.x,avatar.y+101,138,28),runner?"小恐龙":"邪恶铅笔头",17,color);
             HudLabel(new Rect(x,169,210,30),"P"+player+" · "+(runner?"角色方":"陷阱方"),21,color);
-            var state=game.Match.Player(player);Paper(new Rect(x,212,210,44));HudLabel(new Rect(x,212,210,44),"金币    "+state.Coins,22);
-            Paper(new Rect(x,270,210,44));HudLabel(new Rect(x,270,210,44),"分数    "+state.Score,22);
+            var state=game.Match.Player(player);Paper(new Rect(x,212,210,44));HudLabel(new Rect(x,212,210,44),"金币    "+state.Coins,22);PackArt.Draw("UI/Coin",new Rect(x+12,218,30,32));
+            Paper(new Rect(x,270,210,44));HudLabel(new Rect(x,270,210,44),"分数    "+state.Score,22);PackArt.Draw("UI/Score",new Rect(x+9,278,42,27));
             if(runner)
             {
                 string label=game.Match.TapeUsed?"涂改带\n本回合已用":game.Match.TapePurchased?"涂改带\n选择贴纸":"涂改带\n"+game.Config.correctionTapeCost+" 金币";
                 if(HudButton(new Rect(x+48,338,114,114),label,player,BuildFocus.Tape,game.CanEditBuild(player)&&!game.Match.TapeUsed&&(game.Match.TapePurchased||state.Coins>=game.Config.correctionTapeCost),true))InteractBuild(player);
                 HudLabel(new Rect(x,460,210,48),"每回合一次\n涂掉场上一个陷阱贴纸",14);
             }
+            var keyNames=player==1?new[]{"A","W","S","D","J"}:new[]{"left","up","down","right","space"};for(int k=0;k<keyNames.Length;k++)PackArt.Draw("Keys/"+keyNames[k],new Rect(x+5+k*40,565,36,33));
             HudLabel(new Rect(x,520,210,60),player==1?"WASD 选择\nJ 确认":"方向键选择\n空格确认",16,color);
             if(game.BuildTurn.HasConfirmed(player))HudLabel(new Rect(x,590,210,35),"✓ 已确认",22,color);
         }
         private void DrawBuildControls()
         {
             int trapper=game.Session.Trapper;bool editing=game.CanEditBuild(trapper);
-            Paper(new Rect(250,552,780,155));HudLabel(new Rect(270,557,740,25),game.Shop.ChoiceTaken?"本组贴纸已选完 · 可付费刷新":"陷阱贴纸三选一   /   P"+trapper+" 先确认贴纸，再选择位置",16,p2Ink);
+            Paper(new Rect(250,552,780,155));PackArt.Draw("Stickers/TrayBlue",new Rect(255,580,770,120),null,false);HudLabel(new Rect(270,557,740,25),game.Shop.ChoiceTaken?"本组贴纸已选完 · 可付费刷新":"陷阱贴纸三选一   /   P"+trapper+" 先确认贴纸，再选择位置",16,p2Ink);
             int hovered=-1;
             for(int i=0;i<Mathf.Min(3,game.Shop.Offers.Count);i++)
             {
@@ -231,12 +235,13 @@ namespace Prison.Runtime
             if(hovered<0&&(int)focus[trapper-1]<Mathf.Min(3,game.Shop.Offers.Count))hovered=(int)focus[trapper-1];
             if(hovered>=0)
             {
-                var d=game.Shop.Offers[hovered];var r=new Rect(254,439,190,105);Box(new Rect(r.x+3,r.y+4,r.width,r.height),new Color(0,0,0,.12f));Box(r,new Color(.98f,.91f,.61f));
+                var d=game.Shop.Offers[hovered];var r=new Rect(254,439,190,105);Box(new Rect(r.x+3,r.y+4,r.width,r.height),new Color(0,0,0,.12f));Box(r,new Color(.98f,.91f,.61f));PackArt.Draw("UI/Note1",r,null,false);
                 HudLabel(new Rect(r.x+10,r.y+5,r.width-20,26),d.displayName,18);
                 var body=new Rect(r.x+10,r.y+31,r.width-20,70);var style=new GUIStyle(GUI.skin.label){font=font,fontSize=14,wordWrap=true,normal={textColor=ink}};
                 while(style.fontSize>10&&style.CalcHeight(new GUIContent(d.description),body.width)>body.height)style.fontSize--;
                 GUI.Label(body,d.description,style);
             }
+            PackArt.Draw("UI/Refresh",new Rect(1218,525,38,38));
             string status=string.IsNullOrEmpty(notice)?"双方确认或倒计时结束后进入对局":notice;
             HudLabel(new Rect(450,526,590,25),status,14);
         }

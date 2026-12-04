@@ -61,7 +61,7 @@ MonoBehaviour:
     placement: 1
     supportWidth: 3
     supportHeight: 3
-    icon: {fileID: 4080244303905415404, guid: f0fa32b215abf6049832e4b47f6c9e43, type: 3}
+    icon: {fileID: 21300000, guid: b7e84e7a77e29144da39d9c3f0e15a1c, type: 3}
     description: "铅笔：贴地放置，需6格净空；激活后伸长再收回，接触致死。"
     extendedHeight: 9
     retractTime: 0.8

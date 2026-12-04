@@ -9,7 +9,7 @@ namespace Prison.Runtime
         public void Draw(GameBootstrap game,Font menuFont)
         {
             font=menuFont;var result=game.Session.LastResult.Value;int winner=game.MatchFinished?(game.Match.Player(1).Score==game.Match.Player(2).Score?0:game.Match.Player(1).Score>game.Match.Player(2).Score?1:2):result.Winner;bool runnerWon=winner==result.Runner;Color color=runnerWon?green:red;
-            var paper=Resources.Load<Texture2D>("Menu/NotebookFront");Fill(new Rect(0,0,1280,720),cream);if(paper!=null)GUI.DrawTexture(new Rect(0,0,1280,720),paper,ScaleMode.StretchToFill);
+            var paper=(Resources.Load<Texture2D>("ArtPack/Menu/Front")??Resources.Load<Texture2D>("Menu/NotebookFront"));Fill(new Rect(0,0,1280,720),cream);if(paper!=null)GUI.DrawTexture(new Rect(0,0,1280,720),paper,ScaleMode.StretchToFill);
             Border(new Rect(14,9,1252,702),red,2);
             Label(new Rect(300,46,680,64),game.MatchFinished?(game.Match.Player(1).Score==game.Match.Player(2).Score?"本局平局！":"P"+(game.Match.Player(1).Score>game.Match.Player(2).Score?1:2)+"  本局获胜！"):"P"+result.Winner+"  本次对局获胜！",42,color);
             Label(new Rect(310,110,660,40),game.MatchFinished?"双方已完成各 6 次角色与陷阱对局":runnerWon?"小恐龙吃到曲奇！":"邪恶铅笔头守住了这一页！",24,ink);
@@ -17,7 +17,8 @@ namespace Prison.Runtime
             Platform(new Rect(714,200,250,31));Platform(new Rect(122,464,290,31));
             for(int side=-1;side<=1;side+=2)for(int i=0;i<3;i++)
             {var a=new Vector2(640+side*(174+i*4),320+i*35);var b=a+new Vector2(side*(80+i*7),-40+i*30);Line(a,b,color,3);}
-            if(runnerWon)
+            if(PackArt.Draw(runnerWon?"UI/RunnerWin":"UI/TrapperWin",new Rect(400,240,480,270))){}
+            else if(runnerWon)
             {
                 var view=game.Arena==null?null:game.Arena.Runner.GetComponentInChildren<RunnerAnimationView>();var sprite=view==null?null:view.GetComponent<SpriteRenderer>().sprite;
                 if(sprite!=null)DrawSprite(sprite,new Rect(489,249,302,264));
@@ -42,7 +43,7 @@ namespace Prison.Runtime
         }
         private void DrawSprite(Sprite sprite,Rect r)
         {var s=sprite.rect;float scale=Mathf.Min(r.width/s.width,r.height/s.height);var size=new Vector2(s.width,s.height)*scale;GUI.DrawTextureWithTexCoords(new Rect(r.center-size*.5f,size),sprite.texture,new Rect(s.x/sprite.texture.width,s.y/sprite.texture.height,s.width/sprite.texture.width,s.height/sprite.texture.height),true);}
-        private bool Button(Rect r,string text){bool clicked=GUI.Button(r,"",GUIStyle.none);Fill(r,r.Contains(Event.current.mousePosition)?new Color(.98f,.91f,.69f):cream);Border(r,red,1);Label(r,text,18,red);return clicked;}
+        private bool Button(Rect r,string text){bool clicked=GUI.Button(r,"",GUIStyle.none);if(clicked)GameAudio.Play(SoundCue.Click);Fill(r,r.Contains(Event.current.mousePosition)?new Color(.98f,.91f,.69f):cream);Border(r,red,1);Label(r,text,18,red);return clicked;}
         private void Label(Rect r,string text,int size,Color color){GUI.Label(r,text,new GUIStyle(GUI.skin.label){font=font,fontSize=size,alignment=TextAnchor.MiddleCenter,wordWrap=true,normal={textColor=color}});}
         private static void Fill(Rect r,Color color){var old=GUI.color;GUI.color=color;GUI.DrawTexture(r,Texture2D.whiteTexture);GUI.color=old;}
         private static void Border(Rect r,Color c,float w){Fill(new Rect(r.x,r.y,r.width,w),c);Fill(new Rect(r.x,r.yMax-w,r.width,w),c);Fill(new Rect(r.x,r.y,w,r.height),c);Fill(new Rect(r.xMax-w,r.y,w,r.height),c);}

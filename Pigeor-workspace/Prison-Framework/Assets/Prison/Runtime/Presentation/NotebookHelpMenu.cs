@@ -23,10 +23,10 @@ namespace Prison.Runtime
         private Font font;
         private readonly Dictionary<string,Texture2D> illustrations=new Dictionary<string,Texture2D>();
         private readonly Color ink=new Color(.24f,.27f,.23f),red=new Color(.60f,.25f,.22f),green=new Color(.25f,.49f,.38f),cream=new Color(.98f,.96f,.87f);
-        public void Open(bool tutorial=false){EnsureContent();PageIndex=0;IsTutorial=tutorial;IsOpen=true;}
+        public void Open(bool tutorial=false){EnsureContent();PageIndex=0;IsTutorial=tutorial;IsOpen=true;GameAudio.Dialogue();}
         public void Close(){IsOpen=false;IsTutorial=false;}
-        public void Previous(){if(IsOpen)PageIndex=Mathf.Max(0,PageIndex-1);}
-        public void Next(){if(!IsOpen)return;if(PageIndex+1<PageCount)PageIndex++;else {bool tutorial=IsTutorial;Close();Completed?.Invoke(tutorial);}}
+        public void Previous(){if(IsOpen&&PageIndex>0){PageIndex--;GameAudio.Play(SoundCue.Page);GameAudio.Dialogue();}}
+        public void Next(){if(!IsOpen)return;GameAudio.Play(SoundCue.Page);GameAudio.Dialogue();if(PageIndex+1<PageCount)PageIndex++;else {bool tutorial=IsTutorial;Close();Completed?.Invoke(tutorial);}}
         public void HandleKeyboard()
         {
             if(!IsOpen||sampledFrame==Time.frameCount)return;sampledFrame=Time.frameCount;
@@ -49,7 +49,7 @@ namespace Prison.Runtime
         }
         private void EnsureArt()
         {
-            if(circle!=null)return;paper=Resources.Load<Texture2D>("Menu/NotebookFront");const int size=128;
+            if(circle!=null)return;paper=(Resources.Load<Texture2D>("ArtPack/Menu/Front")??Resources.Load<Texture2D>("Menu/NotebookFront"));const int size=128;
             circle=new Texture2D(size,size,TextureFormat.RGBA32,false){name="Help UI circle",hideFlags=HideFlags.HideAndDontSave};var colors=new Color[size*size];
             for(int y=0;y<size;y++)for(int x=0;x<size;x++){float radius=new Vector2(x+.5f-size*.5f,y+.5f-size*.5f).magnitude/(size*.5f);colors[y*size+x]=new Color(1,1,1,1-Mathf.SmoothStep(0,1,Mathf.InverseLerp(.96f,.99f,radius)));}
             circle.SetPixels(colors);circle.Apply();
@@ -94,6 +94,7 @@ namespace Prison.Runtime
         }
         private void Portrait(Rect r,bool dinosaur)
         {
+            if(PackArt.Draw(dinosaur?"UI/RunnerAvatar":"UI/TrapperAvatar",r))return;
             var color=dinosaur?green:red;Oval(r,color);Oval(new Rect(r.x+3,r.y+3,r.width-6,r.height-6),cream);
             var center=new Vector2(r.center.x,r.y+59);
             if(dinosaur)
@@ -112,18 +113,19 @@ namespace Prison.Runtime
         }
         private void DrawPencil(Rect r)
         {
+            if(PackArt.Draw("Menu/PencilGreen",r))return;
             Fill(new Rect(r.x+5,r.y+8,r.width,r.height-36),new Color(0,0,0,.12f));Fill(new Rect(r.x,r.y,r.width,r.height-40),new Color(.91f,.77f,.43f));Border(new Rect(r.x,r.y,r.width,r.height-40),ink,2);
             Fill(new Rect(r.x+2,r.y+2,r.width-4,25),new Color(.86f,.57f,.58f));Fill(new Rect(r.x+2,r.y+27,r.width-4,12),new Color(.69f,.69f,.64f));
             Line(new Vector2(r.x,r.yMax-40),new Vector2(r.center.x,r.yMax),ink,2);Line(new Vector2(r.xMax,r.yMax-40),new Vector2(r.center.x,r.yMax),ink,2);
             Line(new Vector2(r.x+14,r.y+40),new Vector2(r.x+14,r.yMax-40),cream,2);Label(new Rect(r.x+5,r.y+93,r.width-10,90),"铅\n笔",24,ink);
         }
         private void Speech(Rect r,string text,Color color)
-        {Oval(new Rect(r.x+2,r.y+3,r.width,r.height),new Color(.2f,.17f,.12f,.12f));Oval(r,color);Oval(new Rect(r.x+2,r.y+2,r.width-4,r.height-4),cream);Label(new Rect(r.x+15,r.y+9,r.width-30,r.height-18),text,17,color);}
+        {if(PackArt.Draw("UI/Speech1",r,null,false)){Label(new Rect(r.x+15,r.y+9,r.width-30,r.height-18),text,17,color);return;}Oval(new Rect(r.x+2,r.y+3,r.width,r.height),new Color(.2f,.17f,.12f,.12f));Oval(r,color);Oval(new Rect(r.x+2,r.y+2,r.width-4,r.height-4),cream);Label(new Rect(r.x+15,r.y+9,r.width-30,r.height-18),text,17,color);}
         private bool Button(Rect r,string text)
-        {bool clicked=GUI.Button(r,"",GUIStyle.none);Fill(r,r.Contains(Event.current.mousePosition)?new Color(.98f,.91f,.69f):cream);Border(r,red,1);Label(r,text,18,red);return clicked;}
+        {bool clicked=GUI.Button(r,"",GUIStyle.none);if(clicked)GameAudio.Play(SoundCue.Click);Fill(r,r.Contains(Event.current.mousePosition)?new Color(.98f,.91f,.69f):cream);Border(r,red,1);Label(r,text,18,red);return clicked;}
         private bool TriangleButton(Rect r,string label)
         {
-            bool clicked=GUI.Button(r,"",GUIStyle.none);Vector2 a=new Vector2(r.center.x,r.y),b=new Vector2(r.x,r.yMax),c=new Vector2(r.xMax,r.yMax);
+            bool clicked=GUI.Button(r,"",GUIStyle.none);if(clicked)GameAudio.Play(SoundCue.Click);if(PackArt.Draw("UI/Next",r)){Label(new Rect(r.x-10,r.yMax-10,r.width+20,25),label,15,red);return clicked;}Vector2 a=new Vector2(r.center.x,r.y),b=new Vector2(r.x,r.yMax),c=new Vector2(r.xMax,r.yMax);
             if(r.Contains(Event.current.mousePosition))Fill(new Rect(r.center.x-28,r.y+27,56,26),new Color(.98f,.91f,.69f));
             Line(a,b,red,2);Line(b,c,red,2);Line(c,a,red,2);Label(new Rect(r.x,r.y+27,r.width,28),label,17,red);return clicked;
         }

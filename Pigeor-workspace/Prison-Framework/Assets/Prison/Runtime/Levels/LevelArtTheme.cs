@@ -27,7 +27,7 @@ namespace Prison.Runtime
             {
                 var old=goal.transform.Find("Finish Gate");if(old!=null)old.gameObject.SetActive(false);
                 var drawing=new GameObject("Cookie goal");drawing.transform.SetParent(transform,false);var renderer=drawing.AddComponent<SpriteRenderer>();renderer.sprite=GoalZone.CookieSprite;renderer.sortingOrder=2;
-                var info=map.level;var dimensions=new Vector2(3.4f,3.4f);var bottom=info.goalCenter-Vector2.up*info.goalSize.y*.5f;Fit(renderer,bottom+Vector2.up*dimensions.y*.5f,dimensions);
+                var info=map.level;var dimensions=PackArt.Sprite("Traps/Cookie")!=null?new Vector2(5,2):new Vector2(3.4f,3.4f);var bottom=info.goalCenter-Vector2.up*info.goalSize.y*.5f;Fit(renderer,bottom+Vector2.up*dimensions.y*.5f,dimensions);
             }
             foreach(var camera in FindObjectsOfType<MapCamera>())camera.GetComponent<Camera>().backgroundColor=paperColor;
         }

@@ -1,0 +1,178 @@
+[
+  {
+    "file": "01_bgm.wav",
+    "seconds": 30.0,
+    "channels": 2,
+    "rate": 44100,
+    "bits": 16,
+    "sha256": "3d3e1c9591ae8e3dcf71be48ca2771e7f30e687ebbca4915d093fe38f3cf0a76"
+  },
+  {
+    "file": "02_dialog.wav",
+    "seconds": 0.033,
+    "channels": 1,
+    "rate": 44100,
+    "bits": 16,
+    "sha256": "f719d1574a9f263e794d30605eb9ac5bbf8d5731ece0aae34c4c8d9499753866"
+  },
+  {
+    "file": "03_pen_tap.wav",
+    "seconds": 0.049,
+    "channels": 1,
+    "rate": 44100,
+    "bits": 16,
+    "sha256": "7d30f20b02256617680e88676759a2153088b89b4fa6b762699770948de90079"
+  },
+  {
+    "file": "04_page.wav",
+    "seconds": 0.43,
+    "channels": 1,
+    "rate": 44100,
+    "bits": 16,
+    "sha256": "1b48fc0397c66516d17e93d1a2f1ee875b36d2a287b382f4761777fd02bd5b66"
+  },
+  {
+    "file": "05_peel.wav",
+    "seconds": 0.235,
+    "channels": 1,
+    "rate": 44100,
+    "bits": 16,
+    "sha256": "5feb444dfcb1e1c68588f1e4fbf74fb71d2a1733d685ed4a92ef499050aa7e5e"
+  },
+  {
+    "file": "06_place.wav",
+    "seconds": 0.09,
+    "channels": 1,
+    "rate": 44100,
+    "bits": 16,
+    "sha256": "c686592d17ef9f9a90dffc18db54353853829daaf7df7861a458ae51df918342"
+  },
+  {
+    "file": "07_invalid.wav",
+    "seconds": 0.265,
+    "channels": 1,
+    "rate": 44100,
+    "bits": 16,
+    "sha256": "28c012306958ab2e9e7f52ae3063c690ca8713da14ed1c8c39ab7b8cb3a1ec65"
+  },
+  {
+    "file": "08_roller.wav",
+    "seconds": 0.49,
+    "channels": 1,
+    "rate": 44100,
+    "bits": 16,
+    "sha256": "6dbf7e5dd4489031e88b3b8d3423e29944e449c91f7cd3c841f1a1f1717ec4a3"
+  },
+  {
+    "file": "09_go.wav",
+    "seconds": 0.53,
+    "channels": 1,
+    "rate": 44100,
+    "bits": 16,
+    "sha256": "bda6ef1bd49982b1069468b07d90561939d3dd084eb70c5a72553f2a6f2f1c15"
+  },
+  {
+    "file": "09_tick.wav",
+    "seconds": 0.14,
+    "channels": 1,
+    "rate": 44100,
+    "bits": 16,
+    "sha256": "b8a8f85fe564f8e85f11d0137915076211d3e5ba1d3e720db5da528d550811c6"
+  },
+  {
+    "file": "10_step_1.wav",
+    "seconds": 0.076,
+    "channels": 1,
+    "rate": 44100,
+    "bits": 16,
+    "sha256": "e195520c5f45a4e2bf156bb927dd07848505d2aa70a35a5c387765b0e9849d7c"
+  },
+  {
+    "file": "10_step_2.wav",
+    "seconds": 0.076,
+    "channels": 1,
+    "rate": 44100,
+    "bits": 16,
+    "sha256": "9e0095c14a66b0ab4f366f8e3b40f847e828f108d718fabefa5c9cbb8f7ab759"
+  },
+  {
+    "file": "10_step_3.wav",
+    "seconds": 0.076,
+    "channels": 1,
+    "rate": 44100,
+    "bits": 16,
+    "sha256": "5ab5d14c141703d6fcb226f7f500852df9c90799e4531c08449981055b3cbd66"
+  },
+  {
+    "file": "10_sticky.wav",
+    "seconds": 0.145,
+    "channels": 1,
+    "rate": 44100,
+    "bits": 16,
+    "sha256": "e29d8ccb1c15de2ff65aec4831eae148a716a471a9409215d99dec80243b7a66"
+  },
+  {
+    "file": "11_jump.wav",
+    "seconds": 0.21,
+    "channels": 1,
+    "rate": 44100,
+    "bits": 16,
+    "sha256": "aef9efecaeea772526343d6a5512090c7d79618ba93f9ea942175e5232110286"
+  },
+  {
+    "file": "12_land.wav",
+    "seconds": 0.146,
+    "channels": 1,
+    "rate": 44100,
+    "bits": 16,
+    "sha256": "4711890796df4bbabf5feb2413370d0b00f74bcbda3cfce71713b203323249f7"
+  },
+  {
+    "file": "13_hit.wav",
+    "seconds": 0.54,
+    "channels": 1,
+    "rate": 44100,
+    "bits": 16,
+    "sha256": "9c3e7b1cfb3f4b0541dc5ae5a928a60368670aa6447cf167daf9dcd14ff1e51f"
+  },
+  {
+    "file": "14_catch.wav",
+    "seconds": 0.257,
+    "channels": 1,
+    "rate": 44100,
+    "bits": 16,
+    "sha256": "d0188735c2dc4ef8a990c268f0b21abfe0f4ecef400cb3ac87a2cdf4fea4bd74"
+  },
+  {
+    "file": "14_pop.wav",
+    "seconds": 0.09,
+    "channels": 1,
+    "rate": 44100,
+    "bits": 16,
+    "sha256": "1d8c925a88424db5abb47ac7de1309e5e66a273a02637551a3d6a9cc5946b062"
+  },
+  {
+    "file": "15_trigger.wav",
+    "seconds": 0.159,
+    "channels": 1,
+    "rate": 44100,
+    "bits": 16,
+    "sha256": "ca88ce6803c0eca2e3410ea226df80f3a4551834dd7a21645ebd16bec4b9e07f"
+  },
+  {
+    "file": "16_shoot.wav",
+    "seconds": 0.17,
+    "channels": 1,
+    "rate": 44100,
+    "bits": 16,
+    "sha256": "a16de2b7aaa41481988987eb5318ff6de57cc2db1cd5d2b45826cc200b176e0e"
+  },
+  {
+    "file": "17_win.wav",
+    "seconds": 1.09,
+    "channels": 1,
+    "rate": 44100,
+    "bits": 16,
+    "sha256": "b297689cbd65e9c74c3fc9a168877888bdb48380be59e74bfbfaef2332a95010"
+  }
+]

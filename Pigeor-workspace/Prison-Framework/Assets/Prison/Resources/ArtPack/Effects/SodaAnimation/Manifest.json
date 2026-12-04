@@ -1,0 +1,95 @@
+{
+  "source": "cola.zip/cola/cola_splash-Sheet.png",
+  "frames": [
+    {
+      "file": "Frame00.png",
+      "sourceCell": 0,
+      "size": [
+        1750,
+        935
+      ],
+      "sha256": "c7cb75a33388fe38b569673fb7d020bf5143bc0206e189283e5f41f62faf04f0"
+    },
+    {
+      "file": "Frame01.png",
+      "sourceCell": 1,
+      "size": [
+        1750,
+        935
+      ],
+      "sha256": "15925351c726ab9eea86d00808ec369811ec6acb491be197cf1148fa42fbf253"
+    },
+    {
+      "file": "Frame02.png",
+      "sourceCell": 2,
+      "size": [
+        1750,
+        935
+      ],
+      "sha256": "569fbfa4a9f37f1f583eed17816f590531c28621ee30d6c83abdaf07c5016061"
+    },
+    {
+      "file": "Frame03.png",
+      "sourceCell": 3,
+      "size": [
+        1750,
+        935
+      ],
+      "sha256": "22567047e2463ddcd0ca352c8a846a182e7cb8eab54e25be63175e44e00a1a4d"
+    },
+    {
+      "file": "Frame04.png",
+      "sourceCell": 4,
+      "size": [
+        1750,
+        935
+      ],
+      "sha256": "6b7dcbb925453dc46490618e4a7f0f4ac5237a64221836b883c00117edabdf57"
+    },
+    {
+      "file": "Frame05.png",
+      "sourceCell": 5,
+      "size": [
+        1750,
+        935
+      ],
+      "sha256": "2e0fdac278c9d2fc42703bc4cfb7ed064a5ac70f33d10f2d57927f986e3e69b9"
+    },
+    {
+      "file": "Frame06.png",
+      "sourceCell": 6,
+      "size": [
+        1750,
+        935
+      ],
+      "sha256": "f1a9147b16484915ebb6073276d5ded1c4e0e97dd73b67fdec9eb120bbd08560"
+    },
+    {
+      "file": "Frame07.png",
+      "sourceCell": 7,
+      "size": [
+        1750,
+        935
+      ],
+      "sha256": "6b7dcbb925453dc46490618e4a7f0f4ac5237a64221836b883c00117edabdf57"
+    },
+    {
+      "file": "Frame08.png",
+      "sourceCell": 8,
+      "size": [
+        1750,
+        935
+      ],
+      "sha256": "2e0fdac278c9d2fc42703bc4cfb7ed064a5ac70f33d10f2d57927f986e3e69b9"
+    },
+    {
+      "file": "Frame09.png",
+      "sourceCell": 9,
+      "size": [
+        1750,
+        935
+      ],
+      "sha256": "bf49ebb8131b0073cd15d40e412abf6a1fb7ebcce3931a1ea3649162ed3c1d1e"
+    }
+  ]
+}

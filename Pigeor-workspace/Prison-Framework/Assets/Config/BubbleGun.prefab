@@ -61,7 +61,7 @@ MonoBehaviour:
     placement: 0
     supportWidth: 1
     supportHeight: 3
-    icon: {fileID: 2715572157160660986, guid: 4d7bf51bd5deb90468a5dddc70cc9005, type: 3}
+    icon: {fileID: 21300000, guid: f4da429a755e7e24c8063d6961bb130a, type: 3}
     description: "自动发射泡泡，短暂困住角色。确认位置后用方向键选择朝向。"
     extendedHeight: 9
     retractTime: 1.6

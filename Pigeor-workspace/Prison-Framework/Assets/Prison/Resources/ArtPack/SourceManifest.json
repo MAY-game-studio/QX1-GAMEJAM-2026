@@ -1,0 +1,731 @@
+[
+  {
+    "source": "ui/No.png",
+    "target": "Assets/Prison/Resources/ArtPack/UI/Cancel.png",
+    "size": [
+      1058,
+      1039
+    ],
+    "removedGreenPixels": 0
+  },
+  {
+    "source": "ui/Yes.png",
+    "target": "Assets/Prison/Resources/ArtPack/UI/Accept.png",
+    "size": [
+      1068,
+      1127
+    ],
+    "removedGreenPixels": 0
+  },
+  {
+    "source": "ui/help.png",
+    "target": "Assets/Prison/Resources/ArtPack/UI/Help.png",
+    "size": [
+      1194,
+      1133
+    ],
+    "removedGreenPixels": 0
+  },
+  {
+    "source": "ui/outgame.png",
+    "target": "Assets/Prison/Resources/ArtPack/UI/Exit.png",
+    "size": [
+      1096,
+      1388
+    ],
+    "removedGreenPixels": 0
+  },
+  {
+    "source": "ui/P1_WIN.png",
+    "target": "Assets/Prison/Resources/ArtPack/UI/RunnerWin.png",
+    "size": [
+      2179,
+      1241
+    ],
+    "removedGreenPixels": 0
+  },
+  {
+    "source": "ui/P2_WIN.png",
+    "target": "Assets/Prison/Resources/ArtPack/UI/TrapperWin.png",
+    "size": [
+      2208,
+      1282
+    ],
+    "removedGreenPixels": 0
+  },
+  {
+    "source": "ui/p1_l.png",
+    "target": "Assets/Prison/Resources/ArtPack/UI/P1Left.png",
+    "size": [
+      796,
+      490
+    ],
+    "removedGreenPixels": 0
+  },
+  {
+    "source": "ui/p1_r.png",
+    "target": "Assets/Prison/Resources/ArtPack/UI/P1Right.png",
+    "size": [
+      779,
+      479
+    ],
+    "removedGreenPixels": 0
+  },
+  {
+    "source": "ui/p2_l.png",
+    "target": "Assets/Prison/Resources/ArtPack/UI/P2Left.png",
+    "size": [
+      863,
+      530
+    ],
+    "removedGreenPixels": 0
+  },
+  {
+    "source": "ui/p2_r.png",
+    "target": "Assets/Prison/Resources/ArtPack/UI/P2Right.png",
+    "size": [
+      907,
+      557
+    ],
+    "removedGreenPixels": 0
+  },
+  {
+    "source": "ui/p1头像.png",
+    "target": "Assets/Prison/Resources/ArtPack/UI/RunnerAvatar.png",
+    "size": [
+      1238,
+      1177
+    ],
+    "removedGreenPixels": 1653
+  },
+  {
+    "source": "ui/p2头像.png",
+    "target": "Assets/Prison/Resources/ArtPack/UI/TrapperAvatar.png",
+    "size": [
+      1236,
+      1249
+    ],
+    "removedGreenPixels": 0
+  },
+  {
+    "source": "ui/p1确认.png",
+    "target": "Assets/Prison/Resources/ArtPack/UI/P1Ready.png",
+    "size": [
+      980,
+      1189
+    ],
+    "removedGreenPixels": 0
+  },
+  {
+    "source": "ui/p2确认.png",
+    "target": "Assets/Prison/Resources/ArtPack/UI/P2Ready.png",
+    "size": [
+      1051,
+      1124
+    ],
+    "removedGreenPixels": 0
+  },
+  {
+    "source": "ui/setting.png",
+    "target": "Assets/Prison/Resources/ArtPack/UI/Settings.png",
+    "size": [
+      1210,
+      961
+    ],
+    "removedGreenPixels": 0
+  },
+  {
+    "source": "ui/start.png",
+    "target": "Assets/Prison/Resources/ArtPack/UI/Start.png",
+    "size": [
+      921,
+      694
+    ],
+    "removedGreenPixels": 0
+  },
+  {
+    "source": "ui/team.png",
+    "target": "Assets/Prison/Resources/ArtPack/UI/Credits.png",
+    "size": [
+      868,
+      874
+    ],
+    "removedGreenPixels": 0
+  },
+  {
+    "source": "ui/下一页.png",
+    "target": "Assets/Prison/Resources/ArtPack/UI/Next.png",
+    "size": [
+      783,
+      570
+    ],
+    "removedGreenPixels": 29823
+  },
+  {
+    "source": "ui/便签1.png",
+    "target": "Assets/Prison/Resources/ArtPack/UI/Note1.png",
+    "size": [
+      1240,
+      1628
+    ],
+    "removedGreenPixels": 0
+  },
+  {
+    "source": "ui/便签2.png",
+    "target": "Assets/Prison/Resources/ArtPack/UI/Note2.png",
+    "size": [
+      1240,
+      1569
+    ],
+    "removedGreenPixels": 0
+  },
+  {
+    "source": "ui/便签3.png",
+    "target": "Assets/Prison/Resources/ArtPack/UI/Note3.png",
+    "size": [
+      1239,
+      1406
+    ],
+    "removedGreenPixels": 0
+  },
+  {
+    "source": "ui/修正带.png",
+    "target": "Assets/Prison/Resources/ArtPack/UI/CorrectionTape.png",
+    "size": [
+      1220,
+      755
+    ],
+    "removedGreenPixels": 0
+  },
+  {
+    "source": "ui/倒计时.png",
+    "target": "Assets/Prison/Resources/ArtPack/UI/Timer.png",
+    "size": [
+      736,
+      961
+    ],
+    "removedGreenPixels": 0
+  },
+  {
+    "source": "ui/分数.png",
+    "target": "Assets/Prison/Resources/ArtPack/UI/Score.png",
+    "size": [
+      839,
+      473
+    ],
+    "removedGreenPixels": 20413
+  },
+  {
+    "source": "ui/刷新.png",
+    "target": "Assets/Prison/Resources/ArtPack/UI/Refresh.png",
+    "size": [
+      784,
+      774
+    ],
+    "removedGreenPixels": 21427
+  },
+  {
+    "source": "ui/声音.png",
+    "target": "Assets/Prison/Resources/ArtPack/UI/Volume.png",
+    "size": [
+      699,
+      664
+    ],
+    "removedGreenPixels": 18947
+  },
+  {
+    "source": "ui/对话框1.png",
+    "target": "Assets/Prison/Resources/ArtPack/UI/Speech1.png",
+    "size": [
+      1661,
+      1259
+    ],
+    "removedGreenPixels": 85058
+  },
+  {
+    "source": "ui/对话框2.png",
+    "target": "Assets/Prison/Resources/ArtPack/UI/Speech2.png",
+    "size": [
+      1661,
+      1259
+    ],
+    "removedGreenPixels": 26202
+  },
+  {
+    "source": "ui/暂停.png",
+    "target": "Assets/Prison/Resources/ArtPack/UI/Pause.png",
+    "size": [
+      461,
+      427
+    ],
+    "removedGreenPixels": 12946
+  },
+  {
+    "source": "ui/继续.png",
+    "target": "Assets/Prison/Resources/ArtPack/UI/Continue.png",
+    "size": [
+      505,
+      581
+    ],
+    "removedGreenPixels": 9948
+  },
+  {
+    "source": "ui/返回.png",
+    "target": "Assets/Prison/Resources/ArtPack/UI/Back.png",
+    "size": [
+      573,
+      490
+    ],
+    "removedGreenPixels": 11205
+  },
+  {
+    "source": "ui/金币.png",
+    "target": "Assets/Prison/Resources/ArtPack/UI/Coin.png",
+    "size": [
+      360,
+      469
+    ],
+    "removedGreenPixels": 12394
+  },
+  {
+    "source": "主界面与杂项/book.png",
+    "target": "Assets/Prison/Resources/ArtPack/Menu/Book.png",
+    "size": [
+      4611,
+      2577
+    ],
+    "removedGreenPixels": 0
+  },
+  {
+    "source": "主界面与杂项/table.png",
+    "target": "Assets/Prison/Resources/ArtPack/Menu/Table.png",
+    "size": [
+      9449,
+      5315
+    ],
+    "removedGreenPixels": 0
+  },
+  {
+    "source": "主界面与杂项/背景1.png",
+    "target": "Assets/Prison/Resources/ArtPack/Menu/Front.png",
+    "size": [
+      9449,
+      5315
+    ],
+    "removedGreenPixels": 0
+  },
+  {
+    "source": "主界面与杂项/背景2.png",
+    "target": "Assets/Prison/Resources/ArtPack/Menu/Back.png",
+    "size": [
+      9449,
+      5315
+    ],
+    "removedGreenPixels": 0
+  },
+  {
+    "source": "主界面与杂项/铅笔1.png",
+    "target": "Assets/Prison/Resources/ArtPack/Menu/PencilGreen.png",
+    "size": [
+      332,
+      1753
+    ],
+    "removedGreenPixels": 0
+  },
+  {
+    "source": "主界面与杂项/铅笔2.png",
+    "target": "Assets/Prison/Resources/ArtPack/Menu/PencilPurple.png",
+    "size": [
+      1033,
+      1490
+    ],
+    "removedGreenPixels": 0
+  },
+  {
+    "source": "按键/A.png",
+    "target": "Assets/Prison/Resources/ArtPack/Keys/A.png",
+    "size": [
+      949,
+      1018
+    ],
+    "removedGreenPixels": 0
+  },
+  {
+    "source": "按键/D.png",
+    "target": "Assets/Prison/Resources/ArtPack/Keys/D.png",
+    "size": [
+      823,
+      1059
+    ],
+    "removedGreenPixels": 0
+  },
+  {
+    "source": "按键/J.png",
+    "target": "Assets/Prison/Resources/ArtPack/Keys/J.png",
+    "size": [
+      1004,
+      1408
+    ],
+    "removedGreenPixels": 0
+  },
+  {
+    "source": "按键/S.png",
+    "target": "Assets/Prison/Resources/ArtPack/Keys/S.png",
+    "size": [
+      838,
+      987
+    ],
+    "removedGreenPixels": 0
+  },
+  {
+    "source": "按键/W.png",
+    "target": "Assets/Prison/Resources/ArtPack/Keys/W.png",
+    "size": [
+      1058,
+      801
+    ],
+    "removedGreenPixels": 0
+  },
+  {
+    "source": "按键/down.png",
+    "target": "Assets/Prison/Resources/ArtPack/Keys/down.png",
+    "size": [
+      1014,
+      1149
+    ],
+    "removedGreenPixels": 0
+  },
+  {
+    "source": "按键/left.png",
+    "target": "Assets/Prison/Resources/ArtPack/Keys/left.png",
+    "size": [
+      1146,
+      1027
+    ],
+    "removedGreenPixels": 0
+  },
+  {
+    "source": "按键/right.png",
+    "target": "Assets/Prison/Resources/ArtPack/Keys/right.png",
+    "size": [
+      1014,
+      882
+    ],
+    "removedGreenPixels": 0
+  },
+  {
+    "source": "按键/space.png",
+    "target": "Assets/Prison/Resources/ArtPack/Keys/space.png",
+    "size": [
+      2411,
+      1116
+    ],
+    "removedGreenPixels": 0
+  },
+  {
+    "source": "按键/up.png",
+    "target": "Assets/Prison/Resources/ArtPack/Keys/up.png",
+    "size": [
+      1177,
+      1359
+    ],
+    "removedGreenPixels": 0
+  },
+  {
+    "source": "数字/0.png",
+    "target": "Assets/Prison/Resources/ArtPack/Numbers/0.png",
+    "size": [
+      661,
+      879
+    ],
+    "removedGreenPixels": 0
+  },
+  {
+    "source": "数字/1.png",
+    "target": "Assets/Prison/Resources/ArtPack/Numbers/1.png",
+    "size": [
+      588,
+      969
+    ],
+    "removedGreenPixels": 0
+  },
+  {
+    "source": "数字/2.png",
+    "target": "Assets/Prison/Resources/ArtPack/Numbers/2.png",
+    "size": [
+      768,
+      919
+    ],
+    "removedGreenPixels": 0
+  },
+  {
+    "source": "数字/3.png",
+    "target": "Assets/Prison/Resources/ArtPack/Numbers/3.png",
+    "size": [
+      752,
+      1047
+    ],
+    "removedGreenPixels": 0
+  },
+  {
+    "source": "数字/4.png",
+    "target": "Assets/Prison/Resources/ArtPack/Numbers/4.png",
+    "size": [
+      726,
+      1206
+    ],
+    "removedGreenPixels": 0
+  },
+  {
+    "source": "数字/5.png",
+    "target": "Assets/Prison/Resources/ArtPack/Numbers/5.png",
+    "size": [
+      588,
+      1064
+    ],
+    "removedGreenPixels": 0
+  },
+  {
+    "source": "数字/6.png",
+    "target": "Assets/Prison/Resources/ArtPack/Numbers/6.png",
+    "size": [
+      704,
+      1104
+    ],
+    "removedGreenPixels": 0
+  },
+  {
+    "source": "数字/7.png",
+    "target": "Assets/Prison/Resources/ArtPack/Numbers/7.png",
+    "size": [
+      768,
+      1114
+    ],
+    "removedGreenPixels": 0
+  },
+  {
+    "source": "数字/8.png",
+    "target": "Assets/Prison/Resources/ArtPack/Numbers/8.png",
+    "size": [
+      745,
+      993
+    ],
+    "removedGreenPixels": 0
+  },
+  {
+    "source": "数字/9.png",
+    "target": "Assets/Prison/Resources/ArtPack/Numbers/9.png",
+    "size": [
+      615,
+      1302
+    ],
+    "removedGreenPixels": 0
+  },
+  {
+    "source": "局内/双面胶.png",
+    "target": "Assets/Prison/Resources/ArtPack/Traps/AdhesiveTape.png",
+    "size": [
+      849,
+      396
+    ],
+    "removedGreenPixels": 12204
+  },
+  {
+    "source": "局内/泡泡1.png",
+    "target": "Assets/Prison/Resources/ArtPack/Traps/Bubble1.png",
+    "size": [
+      1437,
+      1429
+    ],
+    "removedGreenPixels": 30984
+  },
+  {
+    "source": "局内/泡泡2.png",
+    "target": "Assets/Prison/Resources/ArtPack/Traps/Bubble2.png",
+    "size": [
+      1437,
+      1429
+    ],
+    "removedGreenPixels": 30984
+  },
+  {
+    "source": "局内/泡泡枪.png",
+    "target": "Assets/Prison/Resources/ArtPack/Traps/BubbleGun.png",
+    "size": [
+      740,
+      596
+    ],
+    "removedGreenPixels": 97691
+  },
+  {
+    "source": "局内/终点饼干.png",
+    "target": "Assets/Prison/Resources/ArtPack/Traps/Cookie.png",
+    "size": [
+      922,
+      323
+    ],
+    "removedGreenPixels": 20656
+  },
+  {
+    "source": "局内/透明胶带卷.png",
+    "target": "Assets/Prison/Resources/ArtPack/Traps/TapePendulum.png",
+    "size": [
+      771,
+      758
+    ],
+    "removedGreenPixels": 2512673
+  },
+  {
+    "source": "局内/黑洞.png",
+    "target": "Assets/Prison/Resources/ArtPack/Traps/BlackHole.png",
+    "size": [
+      726,
+      709
+    ],
+    "removedGreenPixels": 175741
+  },
+  {
+    "source": "局内/铅笔陷阱.png",
+    "target": "Assets/Prison/Resources/ArtPack/Traps/PencilIdle.png",
+    "size": [
+      681,
+      671
+    ],
+    "removedGreenPixels": 9831
+  },
+  {
+    "source": "局内/铅笔陷阱.png",
+    "target": "Assets/Prison/Resources/ArtPack/Traps/PencilLong.png",
+    "size": [
+      700,
+      1792
+    ],
+    "removedGreenPixels": 22695
+  },
+  {
+    "source": "局内/落石陷阱.png",
+    "target": "Assets/Prison/Resources/ArtPack/Traps/EraserSupport.png",
+    "size": [
+      1056,
+      626
+    ],
+    "removedGreenPixels": 117393
+  },
+  {
+    "source": "局内/落石陷阱.png",
+    "target": "Assets/Prison/Resources/ArtPack/Traps/EraserStone.png",
+    "size": [
+      1176,
+      486
+    ],
+    "removedGreenPixels": 114340
+  },
+  {
+    "source": "贴纸/泡泡枪贴纸.png",
+    "target": "Assets/Prison/Resources/ArtPack/Stickers/BubbleGun.png",
+    "size": [
+      694,
+      494
+    ],
+    "removedGreenPixels": 19321
+  },
+  {
+    "source": "贴纸/透明胶带卷贴纸.png",
+    "target": "Assets/Prison/Resources/ArtPack/Stickers/TapePendulum.png",
+    "size": [
+      685,
+      677
+    ],
+    "removedGreenPixels": 21661
+  },
+  {
+    "source": "贴纸/黑洞贴纸.png",
+    "target": "Assets/Prison/Resources/ArtPack/Stickers/BlackHole.png",
+    "size": [
+      687,
+      679
+    ],
+    "removedGreenPixels": 21363
+  },
+  {
+    "source": "贴纸/贴纸底板1.png",
+    "target": "Assets/Prison/Resources/ArtPack/Stickers/TrayBlue.png",
+    "size": [
+      2606,
+      476
+    ],
+    "removedGreenPixels": 38353
+  },
+  {
+    "source": "贴纸/贴纸底板2.png",
+    "target": "Assets/Prison/Resources/ArtPack/Stickers/TrayYellow.png",
+    "size": [
+      2607,
+      476
+    ],
+    "removedGreenPixels": 40540
+  },
+  {
+    "source": "贴纸/铅笔陷阱贴纸.png",
+    "target": "Assets/Prison/Resources/ArtPack/Stickers/Pencil.png",
+    "size": [
+      684,
+      681
+    ],
+    "removedGreenPixels": 14438
+  },
+  {
+    "source": "cola/cola_贴纸.png",
+    "target": "Assets/Prison/Resources/ArtPack/Stickers/SodaBottle.png",
+    "size": [
+      1099,
+      458
+    ],
+    "removedGreenPixels": 23336
+  },
+  {
+    "source": "cola/cola.png",
+    "target": "Assets/Prison/Resources/ArtPack/Traps/SodaBottle.png",
+    "size": [
+      1043,
+      430
+    ],
+    "removedGreenPixels": 22782
+  },
+  {
+    "source": "cola/cola_splash_1.png",
+    "target": "Assets/Prison/Resources/ArtPack/Effects/Soda0.png",
+    "size": [
+      317,
+      249
+    ],
+    "removedGreenPixels": 11854
+  },
+  {
+    "source": "cola/cola_splash_2.png",
+    "target": "Assets/Prison/Resources/ArtPack/Effects/Soda1.png",
+    "size": [
+      493,
+      287
+    ],
+    "removedGreenPixels": 12303
+  },
+  {
+    "source": "cola/cola_splash3.png",
+    "target": "Assets/Prison/Resources/ArtPack/Effects/Soda2.png",
+    "size": [
+      705,
+      379
+    ],
+    "removedGreenPixels": 23994
+  },
+  {
+    "source": "cola/cola_splash4.png",
+    "target": "Assets/Prison/Resources/ArtPack/Effects/Soda3.png",
+    "size": [
+      1044,
+      651
+    ],
+    "removedGreenPixels": 33066
+  }
+]

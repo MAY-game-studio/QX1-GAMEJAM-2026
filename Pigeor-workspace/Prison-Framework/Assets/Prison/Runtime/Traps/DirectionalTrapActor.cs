@@ -20,6 +20,7 @@ namespace Prison.Runtime
         }
         protected void Shoot(bool push)
         {
+            GameAudio.Play(SoundCue.Shoot);
             var go=new GameObject(push?"Soda bubble":"Capture bubble");go.transform.SetParent(transform,false);go.transform.SetPositionAndRotation(Muzzle,Quaternion.identity);
             go.AddComponent<BubbleProjectile>().Initialize(this,Facing,definition,push);
         }

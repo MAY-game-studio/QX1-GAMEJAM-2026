@@ -16,6 +16,9 @@ namespace Prison.Runtime
         private float captureRemaining;
         private GameObject captureVisual;
         private float captureDiameter;
+        private float stepClock,previousVerticalSpeed;
+        private int stepVariant;private bool sampledGround;
+        private Vector3 captureBaseScale;
         private readonly Dictionary<TrapActor,float> surfaceSlows=new Dictionary<TrapActor,float>();
         public float SurfaceSpeedMultiplier
         {get{float value=1;foreach(var entry in surfaceSlows)if(entry.Key!=null&&entry.Key.isActiveAndEnabled)value=Mathf.Min(value,entry.Value);return value;}}
@@ -42,7 +45,7 @@ namespace Prison.Runtime
             if (body == null) Awake();
             body.interpolation = RigidbodyInterpolation2D.None;
             transform.localScale = Vector3.one; transform.position = position; body.position = position; body.velocity = Vector2.zero;
-            horizontal = wind = coyote = jumpBuffer = heldTime = 0;
+            horizontal = wind = coyote = jumpBuffer = heldTime = 0;stepClock=0;previousVerticalSpeed=0;sampledGround=false;
             pullVelocity=0;
             surfaceSlows.Clear();
             captureRemaining=0;ClearCaptureVisual();
@@ -60,9 +63,9 @@ namespace Prison.Runtime
         }
         public bool Capture(float duration)
         {
-            if(IsCaptured||duration<=0)return false;
+            if(IsCaptured||duration<=0)return false;GameAudio.Play(SoundCue.Catch);
             if(body==null)Awake();captureRemaining=duration;horizontal=wind=pullVelocity=coyote=jumpBuffer=0;variableJump=false;released=true;body.velocity=Vector2.zero;body.gravityScale=0;
-            ClearCaptureVisual();captureDiameter=Mathf.Max(box.size.x,box.size.y)+.6f;captureVisual=BubbleVisual.Create(transform,captureDiameter*.5f,new Color(.5f,.85f,1,.95f),"CaptureBubble");captureVisual.transform.localPosition=box.offset;
+            ClearCaptureVisual();captureDiameter=Mathf.Max(box.size.x,box.size.y)+.6f;captureVisual=BubbleVisual.Create(transform,captureDiameter*.5f,new Color(.5f,.85f,1,.95f),"CaptureBubble");captureBaseScale=captureVisual.transform.localScale;captureVisual.transform.localPosition=box.offset;
             return true;
         }
         public void ApplyImpulse(Vector2 impulse)
@@ -78,7 +81,7 @@ namespace Prison.Runtime
             IsCrouching=crouch;var size=crouch?crouchingSize:standingSize;
             box.size=size;box.offset=Vector2.up*size.y*.5f;
             if(visual!=null){visual.localScale=new Vector3(size.x,size.y,1);visual.localPosition=box.offset;}
-            if(captureVisual!=null){float scale=(Mathf.Max(size.x,size.y)+.6f)/Mathf.Max(.001f,captureDiameter);captureVisual.transform.localScale=new Vector3(scale,scale,1);captureVisual.transform.localPosition=box.offset;}
+            if(captureVisual!=null){float scale=(Mathf.Max(size.x,size.y)+.6f)/Mathf.Max(.001f,captureDiameter);captureVisual.transform.localScale=new Vector3(captureBaseScale.x*scale,captureBaseScale.y*scale,1);captureVisual.transform.localPosition=box.offset;}
         }
         private void FixedUpdate()
         {
@@ -94,13 +97,15 @@ namespace Prison.Runtime
             {
                 captureRemaining=Mathf.Max(0,captureRemaining-dt);body.gravityScale=0;body.velocity=Vector2.zero;input.ConsumeJump();IsGrounded=false;
                 if(captureVisual!=null)captureVisual.transform.localPosition=box.offset;
-                if(!IsCaptured){ClearCaptureVisual();body.gravityScale=config.gravity/Mathf.Max(.01f,Mathf.Abs(Physics2D.gravity.y));}
+                if(!IsCaptured){GameAudio.Play(SoundCue.Pop);ClearCaptureVisual();body.gravityScale=config.gravity/Mathf.Max(.01f,Mathf.Abs(Physics2D.gravity.y));}
                 return;
             }
             float gravity = Mathf.Max(1, config.gravity);
             float effectiveGravity = body.velocity.y < -.01f ? gravity * Mathf.Max(1, config.fallGravityMultiplier) : gravity;
             body.gravityScale = effectiveGravity / Mathf.Max(.01f, Mathf.Abs(Physics2D.gravity.y));
+            bool wasGrounded=IsGrounded;
             IsGrounded = Physics2D.BoxCast(body.position + Vector2.up * .12f, new Vector2(Mathf.Max(.01f,box.size.x-.2f), .12f), 0, Vector2.down, .2f, groundMask) && body.velocity.y <= .1f;
+            if(sampledGround&&!wasGrounded&&IsGrounded&&previousVerticalSpeed<-.5f)GameAudio.Play(SoundCue.Land);sampledGround=true;
             coyote = IsGrounded ? .09f : Mathf.Max(0, coyote - dt);
             bool wantsCrouch = IsGrounded && input.CrouchHeld;
             if (wantsCrouch) SetCrouch(true);
@@ -112,7 +117,7 @@ namespace Prison.Runtime
             {
                 velocity.y = Mathf.Sqrt(2 * gravity * maxHeight);
                 jumpStart = body.position.y; heldTime = 0; variableJump = true; released = false;
-                jumpBuffer = coyote = 0; IsGrounded = false;
+                jumpBuffer = coyote = 0; IsGrounded = false;GameAudio.Play(SoundCue.Jump);
             }
             if (variableJump && velocity.y > 0)
             {
@@ -139,7 +144,10 @@ namespace Prison.Runtime
             // existing fan/soda momentum keeps its independent braking behavior.
             pullVelocity*=Mathf.Exp(-4*dt);
             velocity.x = horizontal + wind + pullVelocity; velocity.y = Mathf.Max(velocity.y, -45);
-            body.velocity = velocity;
+            body.velocity = velocity;previousVerticalSpeed=velocity.y;
+            stepClock-=dt;
+            if(IsGrounded&&Mathf.Abs(velocity.x)>.35f&&stepClock<=0){GameAudio.Play(SurfaceSpeedMultiplier<.999f?SoundCue.Sticky:(SoundCue)((int)SoundCue.Step1+(stepVariant++%3)));stepClock=IsCrouching?.4f:.22f;}
+            if(!IsGrounded||Mathf.Abs(velocity.x)<=.35f)stepClock=0;
         }
         public void SetPlayerColor(int player)
         {

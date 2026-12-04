@@ -87,6 +87,7 @@ namespace Prison.Runtime
             Input = new KeyboardInputSource(() => Session.Runner); Scenes = new SceneLoader();
             settingsStore = new SettingsStore(System.IO.Path.Combine(Application.persistentDataPath, "Preferences"));
             Settings = settingsStore.Load(); ApplySettings(); phaseSubscription = Events.Subscribe<PhaseChanged>(OnPhaseChanged);
+            if(GetComponent<GameAudio>()==null)gameObject.AddComponent<GameAudio>();
         }
         public void InitializeConfiguration(PlayerConfig player,TrapConfig[] traps){playerConfiguration=player;trapConfigurations=traps;}
         public void UseInput(ILocalInputSource source) { Input?.Clear(); Input = source ?? throw new ArgumentNullException(nameof(source)); }
@@ -108,7 +109,7 @@ namespace Prison.Runtime
             }
             if(Session.Phase==RoundPhase.Build){buildTurn.Tick(Time.deltaTime);if(TryStartFromBuild())return;}
             if (!Session.IsRunning) { if(Session.Phase==RoundPhase.Build&&Input.RotatePressed)RotatePlacementRequested?.Invoke();Input.Clear();return; }
-            if (Input.ManualPressed && Arena != null) Arena.Traps.ActivateNearest(Arena.Runner.Center);
+            if (Input.ManualPressed && Arena != null&&!Arena.Traps.ActivateNearest(Arena.Runner.Center))GameAudio.Play(SoundCue.Invalid);
         }
         private void OnPhaseChanged(PhaseChanged change)
         {
@@ -138,6 +139,7 @@ namespace Prison.Runtime
         }
         private IEnumerator TurnMap()
         {
+            GameAudio.Play(SoundCue.Page);
             IsMapTransition=true;MapTurnProgress=0;BuildViewBlend=0;
             try
             {
@@ -178,20 +180,23 @@ namespace Prison.Runtime
         {if(Session.Phase!=RoundPhase.Build||Scenes.IsLoading||!buildTurn.Confirm(player))return false;TryStartFromBuild();return true;}
         private bool TryStartFromBuild()
         {if(Session.Phase!=RoundPhase.Build||!buildTurn.Complete)return false;Session.Ready();Session.StartAttempt();return true;}
-        public bool TryBuyTape(out string reason)
+        public bool TryBuyTape(out string reason){bool result=BuyTapeInternal(out reason);GameAudio.Play(result?SoundCue.Click:SoundCue.Invalid);return result;}
+        private bool BuyTapeInternal(out string reason)
         {
             reason="";if(!CanEditBuild(Session.Runner)){reason="角色方已确认或当前不能购买";return false;}
             if(Match.TapePurchased){reason=Match.TapeUsed?"本回合已使用涂改带":"已购买，请选择场上陷阱";return false;}
             if(!Match.TryBuyTape(config.correctionTapeCost)){reason="金币不足";return false;}return true;
         }
-        public bool TryEraseTrap(Vector2 point,out string reason)
+        public bool TryEraseTrap(Vector2 point,out string reason){bool result=EraseTrapInternal(point,out reason);GameAudio.Play(result?SoundCue.Roller:SoundCue.Invalid);return result;}
+        private bool EraseTrapInternal(Vector2 point,out string reason)
         {
             reason="";if(!CanEditBuild(Session.Runner)||Arena==null){reason="当前不能涂掉贴纸";return false;}
             if(!Match.TapePurchased||Match.TapeUsed){reason="请先购买涂改带，每回合可使用一次";return false;}
             var actor=Arena.Traps.TrapAt(point);if(actor==null){reason="请选择场上一个陷阱贴纸";return false;}
             if(!Match.TryUseTape())return false;return Arena.Traps.Remove(actor);
         }
-        public bool TryRefreshShop(out string reason)
+        public bool TryRefreshShop(out string reason){bool result=RefreshShopInternal(out reason);GameAudio.Play(result?SoundCue.Click:SoundCue.Invalid);return result;}
+        private bool RefreshShopInternal(out string reason)
         {
             reason="";
             if(!CanBuild){reason="只能在布置阶段刷新";return false;}
@@ -207,7 +212,8 @@ namespace Prison.Runtime
             if(catalog!=null)foreach(var data in catalog.definitions)Apply(data);
             if(Arena!=null)foreach(var actor in Arena.Traps.Actors)if(actor is BlackHoleTrap)Apply(actor.Definition);
         }
-        public bool PlaceTrap(TrapDefinition definition, Vector2 point, Vector2 direction, out string reason)
+        public bool PlaceTrap(TrapDefinition definition, Vector2 point, Vector2 direction, out string reason){bool result=PlaceTrapInternal(definition,point,direction,out reason);GameAudio.Play(result?SoundCue.Place:SoundCue.Invalid);return result;}
+        private bool PlaceTrapInternal(TrapDefinition definition, Vector2 point, Vector2 direction, out string reason)
         {
             reason = "";
             if (!CanBuild || Arena == null || definition == null) { reason = "当前不能布置"; return false; }
@@ -218,7 +224,7 @@ namespace Prison.Runtime
             if (actor == null) { reason = "布置失败"; return false; }
             Match.TryBuy(Session.Trapper, definition.cost); return true;
         }
-        public void ApplySettings() { AudioListener.volume = Mathf.Clamp01(Settings.masterVolume); }
+        public void ApplySettings() { AudioListener.volume = Settings.muted?0:Mathf.Clamp01(Settings.masterVolume); }
         public void SaveSettings()
         {
             try { settingsStore.Save(Settings); }

@@ -28,7 +28,7 @@ namespace Prison.Runtime
         public override bool Activate()
         {
             if (!Running || animationTime >= 0 || cooldown > 0) return false;
-            animationTime = 0; cooldown = definition.cooldown; return true;
+            animationTime = 0; cooldown = definition.cooldown;GameAudio.Play(SoundCue.Trigger); return true;
         }
         private void FixedUpdate()
         {

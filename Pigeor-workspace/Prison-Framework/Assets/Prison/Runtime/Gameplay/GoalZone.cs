@@ -9,6 +9,7 @@ namespace Prison.Runtime
         {
             get
             {
+                var supplied=PackArt.Sprite("Traps/Cookie");if(supplied!=null)return supplied;
                 if(cookie!=null)return cookie;
                 const int n=128;var texture=new Texture2D(n,n,TextureFormat.RGBA32,false){name="Chocolate chip cookie",filterMode=FilterMode.Bilinear};var pixels=new Color[n*n];
                 var chips=new[]{new Vector2(-.35f,.4f),new Vector2(.32f,.48f),new Vector2(.02f,.04f),new Vector2(-.5f,-.18f),new Vector2(.48f,-.15f),new Vector2(-.05f,-.5f),new Vector2(.35f,-.53f)};

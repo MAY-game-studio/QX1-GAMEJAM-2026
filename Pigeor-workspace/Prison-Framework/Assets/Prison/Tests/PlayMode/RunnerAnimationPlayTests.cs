@@ -31,9 +31,9 @@ namespace Prison.Tests
             var scale=view.transform.localScale;view.Animator.Play("Crouch",0,.55f);view.Animator.Update(0);view.SyncDimensions();Assert.AreEqual(scale,view.transform.localScale,"Animation frames must not resize the character.");
             motor.ResetRunner(game.Arena.SpawnPoint);view.Animator.Play("Idle",0,0);view.Animator.Update(0);view.SyncDimensions();
             Assert.That(drawing.bounds.size.y,Is.EqualTo(game.Config.standingSize.y).Within(.02f));
-            Assert.IsTrue(motor.Capture(5));var bubble=motor.transform.Find("CaptureBubble");float initialDiameter=Mathf.Max(motor.CurrentSize.x,motor.CurrentSize.y)+.6f;
+            Assert.IsTrue(motor.Capture(5));var bubble=motor.transform.Find("CaptureBubble");float initialDiameter=Mathf.Max(motor.CurrentSize.x,motor.CurrentSize.y)+.6f;float initialBubbleScale=bubble.localScale.x;
             game.Config.standingSize=new Vector2(2,3);motor.ConfigureDimensions(game.Config);view.SyncDimensions();
-            Assert.That(bubble.localScale.x,Is.EqualTo(3.6f/initialDiameter).Within(.001f));Assert.That(bubble.localPosition.y,Is.EqualTo(1.5f).Within(.001f));
+            Assert.That(bubble.localScale.x,Is.EqualTo(initialBubbleScale*3.6f/initialDiameter).Within(.001f));Assert.That(bubble.localPosition.y,Is.EqualTo(1.5f).Within(.001f));
         }
         [UnityTest]public IEnumerator AnimatorFollowsMovementCapturePauseDeathAndRoundReset()
         {

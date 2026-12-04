@@ -11,7 +11,7 @@ namespace Prison.Runtime
         public override bool Activate()
         {
             if(!Running||cooldown>0||burst>0)return false;
-            cooldown=Mathf.Max(.1f,definition.cooldown);burst=Mathf.Max(.01f,definition.burstDuration);clock=0;return true;
+            cooldown=Mathf.Max(.1f,definition.cooldown);burst=Mathf.Max(.01f,definition.burstDuration);clock=0;GameAudio.Play(SoundCue.Trigger);return true;
         }
         private void FixedUpdate()
         {

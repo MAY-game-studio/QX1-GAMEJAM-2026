@@ -7,6 +7,8 @@ namespace Prison.Runtime
         public static GameObject Create(Transform parent,float radius,Color color,string name="Bubble")
         {
             var root=new GameObject(name);root.transform.SetParent(parent,false);
+            var sprite=PackArt.Sprite(name=="CaptureBubble"?"Traps/Bubble1":"Traps/Bubble2");
+            if(sprite!=null){var renderer=root.AddComponent<SpriteRenderer>();renderer.sprite=sprite;renderer.sortingOrder=25;root.transform.localScale=new Vector3(radius*2/sprite.bounds.size.x,radius*2/sprite.bounds.size.y,1);return root;}
             Ring(root.transform,radius,color,0,360,40,.07f);
             Ring(root.transform,radius*.72f,new Color(1,1,1,.9f),60,125,10,.055f);
             return root;
