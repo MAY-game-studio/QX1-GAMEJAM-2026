@@ -29,7 +29,7 @@ namespace Prison.Runtime
             Label(new Rect(404,520,440,35),game.MatchFinished?(winner==0?"双方分数相同":"本局获胜者：P"+winner):"获胜者：P"+winner+" · "+(runnerWon?"角色方":"陷阱方"),27,color);
             PlayerSummary(new Rect(290,585,300,34),game.Match.Player(1));PlayerSummary(new Rect(690,585,300,34),game.Match.Player(2));
             Label(new Rect(340,622,600,29),game.MatchFinished?game.Config.matchRounds+" 回合已结束":"下一场交换身份 · "+Mathf.CeilToInt(game.ResultRemaining)+" 秒后继续",20,ink);
-            if(PackArt.Button(game.MatchFinished?"UI/Back":"UI/Continue",new Rect(605,659,70,52)))game.ContinueAfterResult();
+            if(PackArt.Button(game.MatchFinished?"UI/Back":"UI/Continue",new Rect(605,659,70,52),focused:true))game.ContinueAfterResult();
             if(NotebookUiStyle.BackButton(new Rect(1160,30,70,60)))game.Session.ReturnToMenu();
         }
         private void PlayerSummary(Rect r,PartyPlayer player)

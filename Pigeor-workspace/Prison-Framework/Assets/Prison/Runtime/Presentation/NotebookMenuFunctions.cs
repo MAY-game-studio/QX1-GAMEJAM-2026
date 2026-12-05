@@ -24,7 +24,7 @@ namespace Prison.Runtime
             get{if(credits==null){var file=Resources.Load<TextAsset>("Menu/Credits");if(file!=null)credits=JsonUtility.FromJson<CreditsDocument>(file.text);if(credits==null)credits=new CreditsDocument{title="制作人员",entries=new CreditEntry[0]};}return credits;}
         }
         // One layout drives both the drawn stickers and directional navigation.
-        private static readonly Rect[] HomeRects={new Rect(924,550,115,87),new Rect(919,293,116,100),new Rect(280,290,120,112),new Rect(585,281,125,122),new Rect(288,417,111,134)};
+        private static readonly Rect[] HomeRects={HomeArtworkRect(1090,738,235,195),HomeArtworkRect(1164,386,222,220),HomeArtworkRect(275,470,195,201),HomeArtworkRect(682,450,212,207),HomeArtworkRect(352,679,232,247)};
         public static Rect ButtonRect(HomeAction action)=>HomeRects[(int)action];
         public void OpenSettings(){if(IsTurning||game==null)return;selected=HomeAction.Settings;Help.Close();popup="设置";settingSelection=0;}
         public void OpenCredits(){if(IsTurning)return;selected=HomeAction.Credits;Help.Close();popup="制作人员";creditsScroll=Vector2.zero;}
@@ -104,13 +104,13 @@ namespace Prison.Runtime
                 var yes=new Rect(r.x+90,r.y+105,94,104);var no=new Rect(r.x+316,r.y+105,94,104);
                 if(QuitIcon(yes,"Accept",quitSelection==0))ConfirmQuit();if(QuitIcon(no,"Cancel",quitSelection==1))Back();
             }
-            if(popup!=null&&popup!="退出游戏"&&NotebookUiStyle.BackButton(new Rect(r.center.x-34,r.yMax-65,68,56)))Back();
+            if(popup!=null&&popup!="退出游戏"&&NotebookUiStyle.BackButton(new Rect(r.center.x-34,r.yMax-65,68,56),popup=="制作人员"||settingSelection==1))Back();
         }
         private bool QuitIcon(Rect r,string image,bool selected)
         {
             bool clicked=GUI.Button(r,"",GUIStyle.none);if(clicked)GameAudio.Play(SoundCue.Click);
             var picture=selected?new Rect(r.x-4,r.y-4,r.width+8,r.height+8):r;
-            using(ButtonHover.Begin("Quit/"+image,r))PackArt.Draw("UI/"+image,picture);return clicked;
+            using(ButtonHover.Begin("Quit/"+image,r,focused:selected))PackArt.Draw("UI/"+image,picture);return clicked;
         }
         private void SettingsContents(Rect r)
         {

@@ -3,7 +3,7 @@ namespace Prison.Runtime
 {
     public static class NotebookUiStyle
     {
-        public static bool BackButton(Rect r)=>PackArt.Button("UI/Back",r);
+        public static bool BackButton(Rect r,bool focused=false)=>PackArt.Button("UI/Back",r,focused:focused);
         public static void Coins(Rect r,int amount)
         {
             PackArt.Draw("UI/Coin",new Rect(r.x,r.y,r.height,r.height));

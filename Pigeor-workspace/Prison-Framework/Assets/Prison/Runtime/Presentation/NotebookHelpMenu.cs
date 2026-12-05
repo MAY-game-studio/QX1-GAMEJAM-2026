@@ -200,7 +200,7 @@ namespace Prison.Runtime
         private bool Button(Rect r,string text)
         {bool clicked=GUI.Button(r,"",GUIStyle.none);if(clicked)GameAudio.Play(SoundCue.Click);using(ButtonHover.Begin("Help/"+text,r))Label(r,text,18,red);return clicked;}
         private bool NextButton(Rect r,string label)
-        {bool clicked=GUI.Button(r,"",GUIStyle.none);if(clicked)GameAudio.Play(SoundCue.Click);using(ButtonHover.Begin("Help/Next",r)){PackArt.Draw("UI/Next",r);Label(new Rect(r.x-10,r.yMax+3,r.width+20,22),label,15,red);}return clicked;}
+        {bool clicked=GUI.Button(r,"",GUIStyle.none);if(clicked)GameAudio.Play(SoundCue.Click);using(ButtonHover.Begin("Help/Next",r,focused:true)){PackArt.Draw("UI/Next",r);Label(new Rect(r.x-10,r.yMax+3,r.width+20,22),label,15,red);}return clicked;}
         private GUIStyle Style(int size,Color color,TextAnchor align)=>NotebookUiStyle.Text(font,size,color,align);
         private void TypedLabel(Rect r,HelpText text,int size,Color color)
         {var style=Style(size,color,TextAnchor.MiddleCenter);style.richText=true;GUI.Label(r,textBlocks[text].Reveal(VisibleCharacters),style);}

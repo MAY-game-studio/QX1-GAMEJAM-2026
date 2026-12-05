@@ -31,6 +31,7 @@ namespace Prison.Runtime
             if(Event.current.isKey)Event.current.Use();
             if(Help.IsOpen){Help.Draw(game,font);return;}
             EnsureArt();
+            if(DrawIllustratedHome())return;
             Fill(new Rect(0,0,1280,720),new Color(.76f,.73f,.65f));PackArt.Draw("Menu/Table",new Rect(0,0,1280,720),new Color(1.29f,1.37f,1.63f),false);
             DrawDeskDecorations();
             if(!IsTurning&&!PackArt.Draw("Menu/Book",Book))GUI.DrawTexture(Paper,front,ScaleMode.StretchToFill);
@@ -97,6 +98,6 @@ namespace Prison.Runtime
             material.SetVector("_Offset",new Vector4(8,12,0,0));material.SetFloat("_Shadow",1);material.SetPass(0);Graphics.DrawMeshNow(mesh,Matrix4x4.Translate(new Vector3(8,12,0)),0);Graphics.DrawMeshNow(mesh,Matrix4x4.Translate(new Vector3(8,12,0)),1);
             material.SetVector("_Offset",Vector4.zero);material.SetFloat("_Shadow",0);material.SetPass(0);Graphics.DrawMeshNow(mesh,Matrix4x4.identity,0);Graphics.DrawMeshNow(mesh,Matrix4x4.identity,1);GL.PopMatrix();RenderTexture.active=previous;return curl;
         }
-        public void Dispose(){SavePreferences();Help.Completed-=OnHelpCompleted;Help.Dispose();if(material!=null)UnityEngine.Object.Destroy(material);if(mesh!=null)UnityEngine.Object.Destroy(mesh);if(curl!=null){curl.Release();UnityEngine.Object.Destroy(curl);}}
+        public void Dispose(){SavePreferences();Help.Completed-=OnHelpCompleted;Help.Dispose();DisposeIllustratedHome();if(material!=null)UnityEngine.Object.Destroy(material);if(mesh!=null)UnityEngine.Object.Destroy(mesh);if(curl!=null){curl.Release();UnityEngine.Object.Destroy(curl);}}
     }
 }

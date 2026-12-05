@@ -41,7 +41,10 @@ namespace Prison.Runtime
                 previous=GUI.matrix;
                 float breath=.5f-.5f*Mathf.Cos(Time.unscaledTime*Mathf.PI*2/1.45f);
                 float scale=1+Mathf.Max(.07f*amount,(.04f+.05f*breath)*focusedAmount);
-                GUI.matrix=previous*Matrix4x4.Translate(new Vector3(center.x,center.y-2*amount,0))*Matrix4x4.Scale(new Vector3(scale,scale,1))*Matrix4x4.Translate(new Vector3(-center.x,-center.y,0));
+                float strength=Mathf.Max(amount,focusedAmount),phase=Time.unscaledTime*13.5f;
+                float wobble=Mathf.Sin(phase)*.85f*strength;
+                var offset=new Vector3(center.x+Mathf.Sin(phase*.73f)*.6f*strength,center.y-2*amount+Mathf.Cos(phase*.87f)*.4f*strength,0);
+                GUI.matrix=previous*Matrix4x4.TRS(offset,Quaternion.Euler(0,0,wobble),new Vector3(scale,scale,1))*Matrix4x4.Translate(new Vector3(-center.x,-center.y,0));
             }
             public void Dispose(){GUI.matrix=previous;}
         }
