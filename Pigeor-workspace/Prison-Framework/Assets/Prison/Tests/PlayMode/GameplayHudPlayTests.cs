@@ -63,5 +63,25 @@ namespace Prison.Tests
             game.ConfirmBuild(1);game.ConfirmBuild(2);yield return new WaitForSeconds(.55f);Assert.AreEqual(new Rect(0,0,1,1),Camera.main.rect);
             game.Arena.End(AttemptOutcome.Fell);game.Match.NextRound();yield return new WaitForSeconds(.55f);Assert.AreEqual(GameplayHudLayout.CameraViewport(1),Camera.main.rect);
         }
+        [UnityTest]public IEnumerator ExactStickerSlotStaysYellowDuringPlacementAndClearsOnRefreshOrCancel()
+        {
+            var soda=Object.Instantiate(game.Catalog.definitions.First(d=>d.prefab is SodaBottleTrap));soda.cost=0;
+            try
+            {
+                // All three offers deliberately reference the same trap: selection is per slot.
+                var controlled=new TrapShop(new[]{soda},3,_=>0);controlled.Draw();
+                typeof(GameBootstrap).GetProperty("Shop").GetSetMethod(true).Invoke(game,new object[]{controlled});yield return null;
+                Assert.AreEqual(-1,ui.HighlightedStickerSlot);ui.NavigateBuild(2,Vector2.right);ui.InteractBuild(2);
+                Assert.AreEqual("Position",ui.BuildInteractionMode);Assert.AreEqual(1,ui.HighlightedStickerSlot);
+                ui.SetPlacementCursor(new Vector2(40,30));ui.InteractBuild(2);Assert.AreEqual("Direction",ui.BuildInteractionMode);Assert.AreEqual(1,ui.HighlightedStickerSlot);
+                ui.NavigateBuild(2,Vector2.up);ui.InteractBuild(2);yield return null;
+                Assert.IsTrue(game.Shop.ChoiceTaken);Assert.AreEqual(1,game.Arena.Traps.Actors.Count);Assert.AreEqual(1,ui.HighlightedStickerSlot);
+                Assert.IsTrue(game.TryRefreshShop(out var reason),reason);yield return null;Assert.AreEqual(-1,ui.HighlightedStickerSlot);
+                ui.InteractBuild(2);Assert.AreEqual(0,ui.HighlightedStickerSlot);
+                for(int i=0;i<60;i++)ui.NavigateBuild(2,Vector2.down);
+                Assert.AreEqual("Offer0",ui.BuildInteractionMode);Assert.AreEqual(-1,ui.HighlightedStickerSlot);
+            }
+            finally{Object.Destroy(soda);}
+        }
     }
 }

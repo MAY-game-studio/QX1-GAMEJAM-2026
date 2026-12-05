@@ -76,8 +76,8 @@ MonoBehaviour:
     directional: 1
     muzzleOffset: {x: 1.2, y: 0.1}
     projectileInterval: 0.12
-    projectileSpeed: 24
-    projectileLifetime: 0.5
+    projectileSpeed: 15
+    projectileLifetime: 0.3
     bubbleRadius: 0.35
     captureDuration: 1.25
     burstDuration: 1.2

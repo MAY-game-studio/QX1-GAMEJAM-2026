@@ -14,8 +14,13 @@ namespace Prison.Runtime
         }
         public static bool Button(string name,Rect r,string caption=null)
         {
-            bool hit=GUI.Button(r,"",GUIStyle.none);if(hit)GameAudio.Play(SoundCue.Click);bool hover=r.Contains(Event.current.mousePosition);Draw(name,r,hover?new Color(1,1,.85f):Color.white);
-            if(!string.IsNullOrEmpty(caption))GUI.Label(new Rect(r.x,r.yMax-2,r.width,24),caption,new GUIStyle(GUI.skin.label){alignment=TextAnchor.MiddleCenter,fontSize=16,normal={textColor=new Color(.22f,.25f,.2f)}});return hit;
+            bool hit=GUI.Button(r,"",GUIStyle.none);if(hit)GameAudio.Play(SoundCue.Click);
+            using(ButtonHover.Begin("Art/"+name,r))
+            {
+                Draw(name,r);
+                if(!string.IsNullOrEmpty(caption))GUI.Label(new Rect(r.x,r.yMax-2,r.width,24),caption,NotebookUiStyle.Text(GUI.skin.font,16,new Color(.22f,.25f,.2f)));
+            }
+            return hit;
         }
         public static void Number(int value,Rect r)
         {

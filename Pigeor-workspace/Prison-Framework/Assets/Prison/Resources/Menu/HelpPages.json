@@ -22,7 +22,8 @@
       "dinosaurLine": "长按跳得高，\n空中也能转向。",
       "pencilLine": "地上蹲下可慢走，\n还可以刹车。",
       "aside": "Esc 可以暂停对局。",
-      "illustration": ""
+      "illustration": "",
+      "keyPrompts": true
     },
     {
       "title": "03  ·  把陷阱贴到纸上",

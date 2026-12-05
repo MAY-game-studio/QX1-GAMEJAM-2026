@@ -54,7 +54,14 @@ namespace Prison.Tests
         }
         [UnityTest]public IEnumerator HelpDialogueAndPageSoundsAreLimitedInsteadOfRepeatingOnRepaint()
         {
-            var menu=game.GetComponent<PartyGameUI>().Notebook;menu.OpenHelp();yield return new WaitForSecondsRealtime(.32f);Assert.AreEqual(3,GameAudio.Instance.PlayCount(SoundCue.Dialog));int pages=GameAudio.Instance.PlayCount(SoundCue.Page);menu.Help.Next();Assert.AreEqual(pages+1,GameAudio.Instance.PlayCount(SoundCue.Page));yield return new WaitForSecondsRealtime(.3f);Assert.AreEqual(6,GameAudio.Instance.PlayCount(SoundCue.Dialog));
+            var menu=game.GetComponent<PartyGameUI>().Notebook;var audio=GameAudio.Instance;menu.OpenHelp();
+            yield return new WaitForSecondsRealtime(.32f);Assert.IsTrue(menu.Help.IsTyping);Assert.That(audio.PlayCount(SoundCue.Dialog),Is.InRange(1,5));
+            int pages=audio.PlayCount(SoundCue.Page),beeps=audio.PlayCount(SoundCue.Dialog);menu.Help.Next();
+            Assert.AreEqual(pages,audio.PlayCount(SoundCue.Page));yield return new WaitForSecondsRealtime(.22f);
+            Assert.AreEqual(beeps,audio.PlayCount(SoundCue.Dialog),"Completing the text stops further typing sounds.");
+            menu.Help.Next();Assert.AreEqual(pages+1,audio.PlayCount(SoundCue.Page));yield return new WaitForSecondsRealtime(.25f);
+            Assert.Greater(audio.PlayCount(SoundCue.Dialog),beeps);Assert.LessOrEqual(audio.PlayCount(SoundCue.Dialog),beeps+5);
+            menu.Help.Close();beeps=audio.PlayCount(SoundCue.Dialog);yield return new WaitForSecondsRealtime(.22f);Assert.AreEqual(beeps,audio.PlayCount(SoundCue.Dialog));
         }
     }
 }

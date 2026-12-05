@@ -66,5 +66,19 @@ namespace Prison.Tests
             for(int i=7;i<=12;i++){Run();game.Arena.End(AttemptOutcome.Arrived);if(i<12)Assert.IsTrue(game.Match.NextRound());}
             Assert.IsTrue(game.MatchFinished);Assert.AreEqual(12,game.Match.Player(1).Score+game.Match.Player(2).Score);yield return new WaitForSeconds(.4f);Assert.IsTrue(game.ContinueAfterResult());Assert.AreEqual(RoundPhase.MainMenu,game.Session.Phase);
         }
+        [UnityTest]public IEnumerator FinalWinnerUsesTotalsEvenWhenTheLastAttemptHasTheOtherWinner()
+        {
+            game.Config.resultDuration=100;
+            for(int i=1;i<=12;i++)
+            {
+                int winner=i<=7?1:2;Run();game.Arena.End(game.Session.Runner==winner?AttemptOutcome.Arrived:AttemptOutcome.TrapHit);
+                if(i<12)Assert.IsTrue(game.Match.NextRound());
+            }
+            Assert.IsTrue(game.MatchFinished);Assert.AreEqual(2,game.Session.LastResult.Value.Winner);
+            Assert.AreEqual(7,game.Match.Player(1).Score);Assert.AreEqual(5,game.Match.Player(2).Score);Assert.AreEqual(1,game.MatchWinner);
+            Assert.NotNull(PackArt.Sprite("UI/P1MatchWin"));Assert.NotNull(PackArt.Sprite("UI/P2MatchWin"));
+            typeof(PartyPlayer).GetProperty("Score").GetSetMethod(true).Invoke(game.Match.Player(2),new object[]{8});Assert.AreEqual(2,game.MatchWinner);
+            typeof(PartyPlayer).GetProperty("Score").GetSetMethod(true).Invoke(game.Match.Player(1),new object[]{8});Assert.AreEqual(0,game.MatchWinner);yield return null;
+        }
     }
 }

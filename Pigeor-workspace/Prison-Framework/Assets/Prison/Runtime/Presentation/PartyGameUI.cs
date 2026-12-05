@@ -21,9 +21,9 @@ namespace Prison.Runtime
         private string notice = "";
         private readonly Color panel = new Color(.065f,.09f,.14f,.97f), muted = new Color(.58f,.66f,.76f), accent = new Color(.45f,.88f,.92f);
         private const float Width = 1280, Height = 720;
-        private void Awake() { pauseMenu.Prepare(); var cameraObject=new GameObject("Notebook Menu Camera");cameraObject.transform.SetParent(transform,false);menuCamera=cameraObject.AddComponent<Camera>();menuCamera.cullingMask=0;menuCamera.depth=-100;menuCamera.clearFlags=CameraClearFlags.SolidColor;menuCamera.backgroundColor=new Color(.76f,.73f,.65f);game = GetComponent<GameBootstrap>();notebook.Bind(game);game.RotatePlacementRequested+=RotatePlacement;pixel = Texture2D.whiteTexture; font = Font.CreateDynamicFontFromOSFont(new[] { "Microsoft YaHei", "SimHei", "Arial" }, 18); }
+        private void Awake() { pauseMenu.Prepare(); var cameraObject=new GameObject("Notebook Menu Camera");cameraObject.transform.SetParent(transform,false);menuCamera=cameraObject.AddComponent<Camera>();menuCamera.cullingMask=0;menuCamera.depth=-100;menuCamera.clearFlags=CameraClearFlags.SolidColor;menuCamera.backgroundColor=new Color(.76f,.73f,.65f);game = GetComponent<GameBootstrap>();notebook.Bind(game);game.RotatePlacementRequested+=RotatePlacement;pixel = Texture2D.whiteTexture; font = GameFont.Main; }
         private void Update(){if(menuCamera!=null)menuCamera.enabled=game.Session!=null&&(game.Session.Phase==RoundPhase.MainMenu||game.BuildViewBlend>0);UpdateHud();}
-        private void OnDestroy(){pauseMenu.Close(game);pauseMenu.Dispose();notebook.Dispose();mapNotebook.Dispose();DisposeHud();if(game!=null)game.RotatePlacementRequested-=RotatePlacement;}
+        private void OnDestroy(){pauseMenu.Close(game);pauseMenu.Dispose();notebook.Dispose();mapNotebook.Dispose();if(game!=null)game.RotatePlacementRequested-=RotatePlacement;}
         private void RotatePlacement()
         {
             if(selection<0||selection>=game.Shop.Offers.Count||!game.Shop.Offers[selection].directional)return;
@@ -31,11 +31,11 @@ namespace Prison.Runtime
         }
         private void Box(Rect r, Color color) { GUI.color = color; GUI.DrawTexture(r, pixel); GUI.color = Color.white; }
         private void Text(Rect r, string text, int size = 18, Color? color = null)
-        { GUI.Label(r, text, new GUIStyle(GUI.skin.label) { font = font, fontSize = size, wordWrap = true, normal = { textColor = color ?? Color.white } }); }
+        { GUI.Label(r, text, NotebookUiStyle.Text(font,size,color??Color.white,TextAnchor.UpperLeft)); }
         private bool Button(Rect r, string text, bool primary = false)
         {
             Color before = GUI.backgroundColor; GUI.backgroundColor = primary ? new Color(.3f,.8f,.85f) : new Color(.2f,.28f,.4f);
-            bool pressed = GUI.Button(r, text); GUI.backgroundColor = before;if(pressed)GameAudio.Play(SoundCue.Click); return pressed;
+            bool pressed = ButtonHover.TextButton(r,text,NotebookUiStyle.Button(),"Game/"+text); GUI.backgroundColor = before;if(pressed)GameAudio.Play(SoundCue.Click); return pressed;
         }
         private string Keys(int player) => player == 1 ? "W 跳跃 · A / D 移动 · S 蹲下" : "↑ 跳跃 · ← / → 移动 · ↓ 蹲下";
         private void OnGUI()

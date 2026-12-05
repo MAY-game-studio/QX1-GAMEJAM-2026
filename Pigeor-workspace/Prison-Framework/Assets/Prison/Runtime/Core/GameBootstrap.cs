@@ -24,6 +24,7 @@ namespace Prison.Runtime
         public int DisplayRound=>(Match.RoundNumber+1)/2;
         public int AttemptInRound=>(Match.RoundNumber-1)%2+1;
         public bool MatchFinished=>Session.Phase==RoundPhase.Result&&Match.RoundNumber>=Mathf.Max(1,config.matchRounds)*2;
+        public int MatchWinner=>!MatchFinished||Match.Player(1).Score==Match.Player(2).Score?0:Match.Player(1).Score>Match.Player(2).Score?1:2;
         public bool ShowingDeath=>Session.Phase==RoundPhase.Result&&Session.LastResult.HasValue&&Session.LastResult.Value.Outcome!=AttemptOutcome.Arrived&&resultElapsed<config.deathPresentationDuration;
         public bool IsMapTransition{get;private set;}
         public float MapTurnProgress{get;private set;}

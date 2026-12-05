@@ -28,7 +28,7 @@ namespace Prison.Editor
             foreach(var name in new[]{"Pencil","BlackHole","Eraser","BubbleGun","SodaBottle","AdhesiveTape","TapePendulum"})
             {
                 string path="Assets/Config/"+name+".prefab";var root=PrefabUtility.LoadPrefabContents(path);
-                try{root.GetComponent<TrapConfig>().parameters.icon=Load(name=="Eraser"?"Traps/EraserStone":name=="AdhesiveTape"?"Traps/AdhesiveTape":"Stickers/"+name);PrefabUtility.SaveAsPrefabAsset(root,path);}finally{PrefabUtility.UnloadPrefabContents(root);}
+                try{root.GetComponent<TrapConfig>().parameters.icon=Load("Stickers/"+name);PrefabUtility.SaveAsPrefabAsset(root,path);}finally{PrefabUtility.UnloadPrefabContents(root);}
             }
             AssetDatabase.SaveAssets();Validate();
         }

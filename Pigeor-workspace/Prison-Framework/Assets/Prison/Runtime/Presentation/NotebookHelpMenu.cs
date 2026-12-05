@@ -1,11 +1,13 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using UnityEngine;
 namespace Prison.Runtime
 {
     [Serializable]public sealed class HelpPage
     {
         public string title,subtitle,leftTitle,leftBody,rightTitle,rightBody,dinosaurLine,pencilLine,aside,illustration;
+        public bool keyPrompts;
     }
     [Serializable]public sealed class HelpDocument {public HelpPage[] pages;}
 
@@ -17,16 +19,75 @@ namespace Prison.Runtime
         public int PageIndex{get;private set;}
         public int PageCount{get{EnsureContent();return document.pages.Length;}}
         public bool HandledInputThisFrame=>handledFrame==Time.frameCount;
+        public bool IsTyping=>IsOpen&&VisibleCharacters<totalCharacters;
+        public float TypingProgress=>totalCharacters==0?1:VisibleCharacters/(float)totalCharacters;
+        private const float CharactersPerSecond=32;
+        private enum HelpText {Title,Subtitle,LeftTitle,LeftBody,RightTitle,RightBody,Aside,Dinosaur,Pencil}
+        private sealed class TextBlock
+        {
+            public readonly string Full;
+            public readonly int Start;
+            public readonly int[] Characters;
+            private int cachedCount=-1;
+            private string cachedText;
+            public TextBlock(string text,int start){Full=text??"";Start=start;Characters=StringInfo.ParseCombiningCharacters(Full);}
+            public string Reveal(int pageCharacters)
+            {
+                int count=Mathf.Clamp(pageCharacters-Start,0,Characters.Length);
+                if(count==Characters.Length)return Full;
+                if(count!=cachedCount)
+                {
+                    cachedCount=count;int end=Characters[count];
+                    // Transparent trailing text keeps wrapping and centered labels in their final positions.
+                    cachedText=Full.Substring(0,end)+"<color=#00000000>"+Full.Substring(end)+"</color>";
+                }
+                return cachedText;
+            }
+        }
+        private readonly Dictionary<HelpText,TextBlock> textBlocks=new Dictionary<HelpText,TextBlock>();
+        private GameConfig textConfig;
+        private int preparedPage=-1,totalCharacters;
+        private float typingStarted;
+        private bool textCompleted;
+        private int VisibleCharacters=>!IsOpen||textCompleted?totalCharacters:Mathf.Clamp(Mathf.FloorToInt((Time.realtimeSinceStartup-typingStarted)*CharactersPerSecond),0,totalCharacters);
         private int sampledFrame=-1,handledFrame=-1;
         private HelpDocument document;
-        private Texture2D paper,circle;
+        private Texture2D paper;
         private Font font;
         private readonly Dictionary<string,Texture2D> illustrations=new Dictionary<string,Texture2D>();
-        private readonly Color ink=new Color(.24f,.27f,.23f),red=new Color(.60f,.25f,.22f),green=new Color(.25f,.49f,.38f),cream=new Color(.98f,.96f,.87f);
-        public void Open(bool tutorial=false){EnsureContent();PageIndex=0;IsTutorial=tutorial;IsOpen=true;GameAudio.Dialogue();}
+        private readonly Color ink=new Color(.24f,.27f,.23f),red=new Color(.60f,.25f,.22f),green=new Color(.25f,.49f,.38f);
+        public void Open(bool tutorial=false,GameConfig config=null){EnsureContent();PageIndex=0;IsTutorial=tutorial;IsOpen=true;textConfig=config;StartPage();}
         public void Close(){IsOpen=false;IsTutorial=false;}
-        public void Previous(){if(IsOpen&&PageIndex>0){PageIndex--;GameAudio.Play(SoundCue.Page);GameAudio.Dialogue();}}
-        public void Next(){if(!IsOpen)return;GameAudio.Play(SoundCue.Page);GameAudio.Dialogue();if(PageIndex+1<PageCount)PageIndex++;else {bool tutorial=IsTutorial;Close();Completed?.Invoke(tutorial);}}
+        public void CompleteText(){if(IsOpen)textCompleted=true;}
+        public void Previous(){if(IsOpen&&PageIndex>0){PageIndex--;GameAudio.Play(SoundCue.Page);StartPage();}}
+        public void Next()
+        {
+            if(!IsOpen)return;
+            if(IsTyping){CompleteText();return;}
+            GameAudio.Play(SoundCue.Page);
+            if(PageIndex+1<PageCount){PageIndex++;StartPage();}
+            else {bool tutorial=IsTutorial;Close();Completed?.Invoke(tutorial);}
+        }
+        private void StartPage()
+        {
+            preparedPage=-1;EnsurePageText(textConfig);typingStarted=Time.realtimeSinceStartup;textCompleted=false;
+            GameAudio.Dialogue(()=>IsTyping);
+        }
+        private void EnsurePageText(GameConfig config)
+        {
+            if(preparedPage==PageIndex&&textConfig==config)return;
+            preparedPage=PageIndex;textConfig=config;textBlocks.Clear();totalCharacters=0;
+            var page=document.pages[PageIndex];
+            Add(HelpText.Title,page.title);Add(HelpText.Subtitle,page.subtitle);
+            Add(HelpText.LeftTitle,page.leftTitle);Add(HelpText.LeftBody,page.leftBody);
+            Add(HelpText.RightTitle,page.rightTitle);Add(HelpText.RightBody,page.rightBody);
+            Add(HelpText.Aside,page.aside);Add(HelpText.Dinosaur,page.dinosaurLine);Add(HelpText.Pencil,page.pencilLine);
+        }
+        private void Add(HelpText key,string text)
+        {
+            var block=new TextBlock(textConfig==null?text:Resolve(text,textConfig),totalCharacters);
+            textBlocks.Add(key,block);totalCharacters+=block.Characters.Length;
+        }
         public void HandleKeyboard()
         {
             if(!IsOpen||sampledFrame==Time.frameCount)return;sampledFrame=Time.frameCount;
@@ -47,94 +108,58 @@ namespace Prison.Runtime
             if(document==null||document.pages==null||document.pages.Length==0)
                 document=new HelpDocument{pages=new[]{new HelpPage{title="游戏帮助",subtitle="两位玩家轮流扮演角色方与陷阱方。",leftTitle="P1",leftBody="WASD 操作\nJ 确认 / 激活",rightTitle="P2",rightBody="方向键操作\n空格 确认 / 激活",dinosaurLine="去吃曲奇吧！",pencilLine="这页还在写呢。",aside="一起翻页吧！"}}};
         }
-        private void EnsureArt()
-        {
-            if(circle!=null)return;paper=(Resources.Load<Texture2D>("ArtPack/Menu/Front")??Resources.Load<Texture2D>("Menu/NotebookFront"));const int size=128;
-            circle=new Texture2D(size,size,TextureFormat.RGBA32,false){name="Help UI circle",hideFlags=HideFlags.HideAndDontSave};var colors=new Color[size*size];
-            for(int y=0;y<size;y++)for(int x=0;x<size;x++){float radius=new Vector2(x+.5f-size*.5f,y+.5f-size*.5f).magnitude/(size*.5f);colors[y*size+x]=new Color(1,1,1,1-Mathf.SmoothStep(0,1,Mathf.InverseLerp(.96f,.99f,radius)));}
-            circle.SetPixels(colors);circle.Apply();
-        }
+        private void EnsureArt(){if(paper==null)paper=Resources.Load<Texture2D>("ArtPack/Menu/Front")??Resources.Load<Texture2D>("Menu/NotebookFront");}
         public void Draw(GameBootstrap game,Font menuFont)
         {
-            EnsureContent();EnsureArt();font=menuFont;var page=document.pages[PageIndex];
+            EnsureContent();EnsureArt();EnsurePageText(game.Config);font=menuFont;var page=document.pages[PageIndex];
             Fill(new Rect(0,0,1280,720),new Color(.79f,.77f,.70f));
             if(paper!=null)GUI.DrawTexture(new Rect(0,0,1280,720),paper,ScaleMode.StretchToFill);
-            var sheet=new Rect(224,84,744,400);Fill(new Rect(232,94,744,400),new Color(.2f,.17f,.12f,.15f));Fill(sheet,cream);Border(sheet,red,2);
-            // The content area can later display a Resources image, retaining navigation and character callouts.
-            Label(new Rect(266,103,660,40),page.title,30,red);
-            Label(new Rect(266,150,660,42),Resolve(page.subtitle,game.Config),18,ink);
+            // Keep teaching on the upper sheet, leaving the lower corners for the speakers.
+            NotebookUiStyle.Panel(new Rect(224,32,816,474));
+            TypedLabel(new Rect(270,53,724,44),HelpText.Title,30,red);
+            TypedLabel(new Rect(270,104,724,44),HelpText.Subtitle,18,ink);
             var image=Illustration(page.illustration);
-            if(image!=null)GUI.DrawTexture(new Rect(264,203,664,200),image,ScaleMode.ScaleToFit,true);
+            if(image!=null)GUI.DrawTexture(new Rect(270,164,724,216),image,ScaleMode.ScaleToFit,true);
             else
             {
-                ContentCard(new Rect(264,205,320,196),page.leftTitle,Resolve(page.leftBody,game.Config),green);
-                ContentCard(new Rect(604,205,324,196),page.rightTitle,Resolve(page.rightBody,game.Config),red);
+                ContentCard(new Rect(260,162,354,218),HelpText.LeftTitle,HelpText.LeftBody,green,page.keyPrompts?"UI/ConfirmJ":null);
+                ContentCard(new Rect(650,162,354,218),HelpText.RightTitle,HelpText.RightBody,red,page.keyPrompts?"UI/ConfirmSpace":null);
             }
-            if(PageIndex>0&&Button(new Rect(250,434,116,30),"← 上一页"))Previous();
-            if(TriangleButton(new Rect(552,413,88,58),PageIndex==PageCount-1?(IsTutorial?"进入游戏":"完成"):"下一页"))Next();
-            Label(new Rect(795,436,142,28),(PageIndex+1)+" / "+PageCount,16,ink);
-            if(Button(new Rect(38,30,165,42),"← 返回主菜单"))Close();
-            DrawPencil(new Rect(1040,126,52,294));
-            Portrait(new Rect(75,523,166,166),true);Portrait(new Rect(935,545,162,162),false);
-            Speech(new Rect(264,560,187,94),Resolve(page.dinosaurLine,game.Config),green);
-            Speech(new Rect(746,509,180,108),Resolve(page.pencilLine,game.Config),red);
-            Speech(new Rect(1037,489,183,58),Resolve(page.aside,game.Config),red);
-            Label(new Rect(375,680,530,24),"A / D 或 ← / → 翻页  ·  J / 空格 下一页  ·  Esc 返回",14,ink);
+            TypedLabel(new Rect(270,383,724,26),HelpText.Aside,16,ink);
+            if(PageIndex>0&&Button(new Rect(282,414,116,30),"← 上一页"))Previous();
+            if(NextButton(new Rect(586,414,72,50),IsTyping?"显示全部":PageIndex==PageCount-1?(IsTutorial?"进入游戏":"完成"):"下一页"))Next();
+            Label(new Rect(921,35,80,26),(PageIndex+1)+" / "+PageCount,16,ink);
+            if(NotebookUiStyle.BackButton(new Rect(38,30,68,56)))Close();
+            Portrait(new Rect(72,519,190,180),true);Portrait(new Rect(1018,510,187,184),false);
+            Speech(new Rect(271,460,341,260),HelpText.Dinosaur,true);
+            Speech(new Rect(675,407,359,271),HelpText.Pencil,false);
         }
         private Texture2D Illustration(string path)
         {if(string.IsNullOrWhiteSpace(path))return null;if(!illustrations.TryGetValue(path,out var art)){art=Resources.Load<Texture2D>(path);illustrations[path]=art;}return art;}
-        private void ContentCard(Rect r,string title,string body,Color accent)
+        private void ContentCard(Rect r,HelpText title,HelpText body,Color accent,string keyPrompt)
         {
-            Fill(new Rect(r.x+3,r.y+4,r.width,r.height),new Color(0,0,0,.07f));Fill(r,new Color(.95f,.93f,.83f));
-            Line(new Vector2(r.x+15,r.y+46),new Vector2(r.xMax-15,r.y+46),accent,1);
-            Label(new Rect(r.x+16,r.y+8,r.width-32,33),title,23,accent);
-            var content=new Rect(r.x+18,r.y+58,r.width-36,r.height-70);var style=Style(19,ink,TextAnchor.UpperLeft);
-            while(style.fontSize>14&&style.CalcHeight(new GUIContent(body),content.width)>content.height)style.fontSize--;
-            GUI.Label(content,body,style);
+            TypedLabel(new Rect(r.x,r.y,r.width,34),title,23,accent);
+            var content=new Rect(r.x+8,r.y+42,r.width-16,keyPrompt==null?r.height-42:76);var style=Style(19,ink,TextAnchor.UpperLeft);
+            while(style.fontSize>14&&style.CalcHeight(new GUIContent(textBlocks[body].Full),content.width)>content.height)style.fontSize--;
+            style.richText=true;GUI.Label(content,textBlocks[body].Reveal(VisibleCharacters),style);
+            if(keyPrompt!=null)PackArt.Draw(keyPrompt,new Rect(r.center.x-100,r.y+122,200,96));
         }
-        private void Portrait(Rect r,bool dinosaur)
+        private void Portrait(Rect r,bool dinosaur){PackArt.Draw(dinosaur?"UI/RunnerAvatar":"UI/TrapperAvatar",r);}
+        private void Speech(Rect r,HelpText text,bool dinosaur)
         {
-            if(PackArt.Draw(dinosaur?"UI/RunnerAvatar":"UI/TrapperAvatar",r))return;
-            var color=dinosaur?green:red;Oval(r,color);Oval(new Rect(r.x+3,r.y+3,r.width-6,r.height-6),cream);
-            var center=new Vector2(r.center.x,r.y+59);
-            if(dinosaur)
-            {
-                Oval(new Rect(center.x-36,center.y-22,68,52),new Color(.65f,.80f,.48f));Oval(new Rect(center.x-17,center.y-39,60,44),new Color(.65f,.80f,.48f));
-                Oval(new Rect(center.x+17,center.y-29,5,5),ink);Line(center+new Vector2(23,-4),center+new Vector2(39,-6),ink,2);
-                Line(center+new Vector2(-26,18),center+new Vector2(-49,-3),green,8);Line(center+new Vector2(-13,22),center+new Vector2(-20,34),green,8);
-            }
-            else
-            {
-                Fill(new Rect(center.x-20,center.y-31,40,59),new Color(.90f,.73f,.36f));Border(new Rect(center.x-20,center.y-31,40,59),ink,2);
-                Line(center+new Vector2(-20,28),center+new Vector2(0,44),ink,2);Line(center+new Vector2(20,28),center+new Vector2(0,44),ink,2);
-                Line(center+new Vector2(-13,-5),center+new Vector2(-3,0),ink,3);Line(center+new Vector2(13,-5),center+new Vector2(3,0),ink,3);
-            }
-            Label(new Rect(r.x,r.yMax-47,r.width,32),dinosaur?"小恐龙":"邪恶铅笔头",20,color);
+            if(string.IsNullOrWhiteSpace(textBlocks[text].Full))return;
+            PackArt.Draw(dinosaur?"UI/Speech1":"UI/Speech2",r,null,false);
+            TypedLabel(new Rect(r.x+38,r.y+36,r.width-76,r.height-108),text,21,dinosaur?green:red);
         }
-        private void DrawPencil(Rect r)
-        {
-            if(PackArt.Draw("Menu/PencilGreen",r))return;
-            Fill(new Rect(r.x+5,r.y+8,r.width,r.height-36),new Color(0,0,0,.12f));Fill(new Rect(r.x,r.y,r.width,r.height-40),new Color(.91f,.77f,.43f));Border(new Rect(r.x,r.y,r.width,r.height-40),ink,2);
-            Fill(new Rect(r.x+2,r.y+2,r.width-4,25),new Color(.86f,.57f,.58f));Fill(new Rect(r.x+2,r.y+27,r.width-4,12),new Color(.69f,.69f,.64f));
-            Line(new Vector2(r.x,r.yMax-40),new Vector2(r.center.x,r.yMax),ink,2);Line(new Vector2(r.xMax,r.yMax-40),new Vector2(r.center.x,r.yMax),ink,2);
-            Line(new Vector2(r.x+14,r.y+40),new Vector2(r.x+14,r.yMax-40),cream,2);Label(new Rect(r.x+5,r.y+93,r.width-10,90),"铅\n笔",24,ink);
-        }
-        private void Speech(Rect r,string text,Color color)
-        {if(PackArt.Draw("UI/Speech1",r,null,false)){Label(new Rect(r.x+15,r.y+9,r.width-30,r.height-18),text,17,color);return;}Oval(new Rect(r.x+2,r.y+3,r.width,r.height),new Color(.2f,.17f,.12f,.12f));Oval(r,color);Oval(new Rect(r.x+2,r.y+2,r.width-4,r.height-4),cream);Label(new Rect(r.x+15,r.y+9,r.width-30,r.height-18),text,17,color);}
         private bool Button(Rect r,string text)
-        {bool clicked=GUI.Button(r,"",GUIStyle.none);if(clicked)GameAudio.Play(SoundCue.Click);Fill(r,r.Contains(Event.current.mousePosition)?new Color(.98f,.91f,.69f):cream);Border(r,red,1);Label(r,text,18,red);return clicked;}
-        private bool TriangleButton(Rect r,string label)
-        {
-            bool clicked=GUI.Button(r,"",GUIStyle.none);if(clicked)GameAudio.Play(SoundCue.Click);if(PackArt.Draw("UI/Next",r)){Label(new Rect(r.x-10,r.yMax-10,r.width+20,25),label,15,red);return clicked;}Vector2 a=new Vector2(r.center.x,r.y),b=new Vector2(r.x,r.yMax),c=new Vector2(r.xMax,r.yMax);
-            if(r.Contains(Event.current.mousePosition))Fill(new Rect(r.center.x-28,r.y+27,56,26),new Color(.98f,.91f,.69f));
-            Line(a,b,red,2);Line(b,c,red,2);Line(c,a,red,2);Label(new Rect(r.x,r.y+27,r.width,28),label,17,red);return clicked;
-        }
-        private GUIStyle Style(int size,Color color,TextAnchor align)=>new GUIStyle(GUI.skin.label){font=font,fontSize=size,wordWrap=true,alignment=align,normal={textColor=color}};
+        {bool clicked=GUI.Button(r,"",GUIStyle.none);if(clicked)GameAudio.Play(SoundCue.Click);using(ButtonHover.Begin("Help/"+text,r))Label(r,text,18,red);return clicked;}
+        private bool NextButton(Rect r,string label)
+        {bool clicked=GUI.Button(r,"",GUIStyle.none);if(clicked)GameAudio.Play(SoundCue.Click);using(ButtonHover.Begin("Help/Next",r)){PackArt.Draw("UI/Next",r);Label(new Rect(r.x-10,r.yMax+3,r.width+20,22),label,15,red);}return clicked;}
+        private GUIStyle Style(int size,Color color,TextAnchor align)=>NotebookUiStyle.Text(font,size,color,align);
+        private void TypedLabel(Rect r,HelpText text,int size,Color color)
+        {var style=Style(size,color,TextAnchor.MiddleCenter);style.richText=true;GUI.Label(r,textBlocks[text].Reveal(VisibleCharacters),style);}
         private void Label(Rect r,string text,int size,Color color){GUI.Label(r,text??"",Style(size,color,TextAnchor.MiddleCenter));}
-        private void Oval(Rect r,Color color){var old=GUI.color;GUI.color=color;GUI.DrawTexture(r,circle);GUI.color=old;}
         private static void Fill(Rect r,Color color){var old=GUI.color;GUI.color=color;GUI.DrawTexture(r,Texture2D.whiteTexture);GUI.color=old;}
-        private static void Border(Rect r,Color c,float w){Fill(new Rect(r.x,r.y,r.width,w),c);Fill(new Rect(r.x,r.yMax-w,r.width,w),c);Fill(new Rect(r.x,r.y,w,r.height),c);Fill(new Rect(r.xMax-w,r.y,w,r.height),c);}
-        private static void Line(Vector2 a,Vector2 b,Color color,float width){var old=GUI.matrix;GUIUtility.RotateAroundPivot(Mathf.Atan2(b.y-a.y,b.x-a.x)*Mathf.Rad2Deg,a);Fill(new Rect(a.x,a.y,(b-a).magnitude,width),color);GUI.matrix=old;}
-        public void Dispose(){if(circle!=null)UnityEngine.Object.Destroy(circle);}
+        public void Dispose(){Close();}
     }
 }

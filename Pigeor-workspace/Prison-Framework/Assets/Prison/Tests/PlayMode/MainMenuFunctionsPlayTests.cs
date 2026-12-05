@@ -29,7 +29,7 @@ namespace Prison.Tests
         }
         [UnityTest]public IEnumerator KeyboardSelectionOpensSettingsCreditsAndCancelSafeQuit()
         {
-            menu.Select(HomeAction.Settings);menu.ActivateSelected();Assert.AreEqual("设置",menu.OpenPanel);float initial=game.Settings.masterVolume;menu.Navigate(Vector2.left);Assert.That(game.Settings.masterVolume,Is.EqualTo(initial-.05f).Within(.001f));menu.Navigate(Vector2.down);Assert.AreEqual(1,menu.SelectedSetting);menu.Back();
+            menu.Select(HomeAction.Settings);menu.ActivateSelected();Assert.AreEqual("设置",menu.OpenPanel);float initial=game.Settings.masterVolume;menu.Navigate(Vector2.left);Assert.That(game.Settings.masterVolume,Is.EqualTo(initial-.05f).Within(.001f));menu.Navigate(Vector2.down);Assert.AreEqual(1,menu.SelectedSetting);menu.ActivateSelected();Assert.IsNull(menu.OpenPanel);
             menu.Select(HomeAction.Credits);menu.ActivateSelected();Assert.AreEqual("制作人员",menu.OpenPanel);Assert.Greater(menu.Credits.entries.Length,0);menu.ActivateSelected();Assert.IsNull(menu.OpenPanel);
             int exits=0;using(var standalone=new NotebookMenu(()=>exits++)){standalone.Bind(game);standalone.OpenQuit();standalone.ActivateSelected();Assert.AreEqual(0,exits);Assert.IsNull(standalone.OpenPanel);standalone.OpenQuit();standalone.Navigate(Vector2.left);standalone.ActivateSelected();Assert.AreEqual(1,exits);Assert.IsTrue(standalone.QuitAccepted);}
             Assert.AreEqual(RoundPhase.MainMenu,game.Session.Phase);yield return null;

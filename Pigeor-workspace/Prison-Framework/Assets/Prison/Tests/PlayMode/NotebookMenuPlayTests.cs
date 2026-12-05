@@ -35,5 +35,32 @@ namespace Prison.Tests
             }
             using(var reopened=new NotebookMenu())Assert.IsFalse(reopened.TutorialCompletedThisLaunch);
         }
+        [UnityTest]public IEnumerator HelpTypesInRealtimeAndConfirmCompletesBeforeTurningThePage()
+        {
+            yield return SceneManager.LoadSceneAsync("GameMain");yield return null;
+            var menu=GameBootstrap.Instance.GetComponent<PartyGameUI>().Notebook;menu.OpenHelp();var help=menu.Help;
+            Assert.IsTrue(help.IsTyping);Assert.Less(help.TypingProgress,.05f);Time.timeScale=0;
+            yield return new WaitForSecondsRealtime(.2f);
+            Assert.Greater(help.TypingProgress,0);Assert.Less(help.TypingProgress,1);
+            int turns=GameAudio.Instance.PlayCount(SoundCue.Page);
+            help.Next();Assert.AreEqual(0,help.PageIndex);Assert.IsFalse(help.IsTyping);Assert.AreEqual(1,help.TypingProgress);
+            Assert.AreEqual(turns,GameAudio.Instance.PlayCount(SoundCue.Page));Assert.IsFalse(menu.TutorialCompletedThisLaunch);
+            help.Next();Assert.AreEqual(1,help.PageIndex);Assert.IsTrue(help.IsTyping);Assert.Less(help.TypingProgress,.05f);
+            help.Previous();Assert.AreEqual(0,help.PageIndex);Assert.IsTrue(help.IsTyping);
+            help.Close();Assert.IsFalse(help.IsTyping);menu.OpenHelp();Assert.AreEqual(0,help.PageIndex);Assert.Less(help.TypingProgress,.05f);
+        }
+        [UnityTest]public IEnumerator TypingFinishesNaturallyAndFinalConfirmCompletesTutorialOnlyOnce()
+        {
+            using(var help=new NotebookHelpMenu())
+            {
+                int completed=0;help.Completed+=tutorial=>{Assert.IsTrue(tutorial);completed++;};help.Open(true);
+                while(help.PageIndex+1<help.PageCount){help.CompleteText();help.Next();}
+                Assert.AreEqual(0,completed);Assert.IsTrue(help.IsTyping);Time.timeScale=0;
+                float deadline=Time.realtimeSinceStartup+20;
+                while(help.IsTyping&&Time.realtimeSinceStartup<deadline)yield return null;
+                Assert.IsFalse(help.IsTyping);Assert.IsTrue(help.IsOpen);Assert.AreEqual(1,help.TypingProgress);Assert.AreEqual(0,completed);
+                help.Next();help.Next();Assert.IsFalse(help.IsOpen);Assert.AreEqual(1,completed);
+            }
+        }
     }
 }

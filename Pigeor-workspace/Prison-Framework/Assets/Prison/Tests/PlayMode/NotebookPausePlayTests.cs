@@ -21,7 +21,7 @@ namespace Prison.Tests
             game.OpenSandbox(TestMapPath.MovementArena);float deadline=Time.realtimeSinceStartup+10;while((game.Scenes.IsLoading||game.Arena==null)&&Time.realtimeSinceStartup<deadline)yield return null;
             game.UseInput(new TestLocalInput());game.Session.Ready();game.Session.StartAttempt();yield return new WaitForFixedUpdate();
             var ui=game.GetComponent<PartyGameUI>();var menu=ui.PauseMenu;Assert.IsTrue(game.Session.TogglePause());yield return null;
-            var circle=(Texture2D)typeof(NotebookPauseMenu).GetField("circle",BindingFlags.NonPublic|BindingFlags.Instance).GetValue(menu);Assert.NotNull(circle);Assert.Greater(circle.GetPixel(128,128).a,.99f);Assert.Less(circle.GetPixel(0,0).a,.01f);
+            Assert.NotNull(PackArt.Sprite("UI/Pause"));Assert.NotNull(PackArt.Sprite("UI/Volume"));Assert.NotNull(PackArt.Sprite("UI/Continue"));Assert.NotNull(PackArt.Sprite("UI/Back"));
             float seconds=game.Arena.Seconds;int coins=game.Match.Player(1).Coins;var feet=game.Arena.Runner.Feet;
             menu.ToggleVolume();Assert.IsTrue(menu.VolumeOpen);menu.SetVolume(game,.37f);Assert.That(AudioListener.volume,Is.EqualTo(.37f).Within(.001f));
             yield return new WaitForSecondsRealtime(.15f);Assert.AreEqual(seconds,game.Arena.Seconds);Assert.AreEqual(coins,game.Match.Player(1).Coins);Assert.AreEqual(feet,game.Arena.Runner.Feet);Assert.AreEqual(0,Time.timeScale);

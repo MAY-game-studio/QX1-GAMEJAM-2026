@@ -75,7 +75,7 @@ MonoBehaviour:
     range: 5
     directional: 1
     muzzleOffset: {x: 1.2, y: 0.45}
-    projectileInterval: 2
+    projectileInterval: 3
     projectileSpeed: 8
     projectileLifetime: 2
     bubbleRadius: 0.55

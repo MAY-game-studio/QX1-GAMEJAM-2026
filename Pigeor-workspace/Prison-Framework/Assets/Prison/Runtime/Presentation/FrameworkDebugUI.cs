@@ -10,7 +10,7 @@ namespace Prison.Runtime
         private string notice;
         private Font font;
         private readonly Vector2[] directions = { Vector2.right, Vector2.up, Vector2.left, Vector2.down };
-        private void Awake() { game = GetComponent<GameBootstrap>(); font = Font.CreateDynamicFontFromOSFont(new[] { "Microsoft YaHei", "Arial" }, 16); }
+        private void Awake() { game = GetComponent<GameBootstrap>(); font = GameFont.Main; }
         private void OnGUI()
         {
             if (game.Session == null) return;
@@ -40,28 +40,28 @@ namespace Prison.Runtime
             switch (session.Phase)
             {
                 case RoundPhase.MainMenu:
-                    if (GUILayout.Button("打开 Sandbox")) game.OpenSandbox();
+                    if (ButtonHover.LayoutButton("打开 Sandbox")) game.OpenSandbox();
                     GUILayout.BeginHorizontal(); GUILayout.Label("主音量", GUILayout.Width(80));
                     game.Settings.masterVolume = GUILayout.HorizontalSlider(game.Settings.masterVolume, 0, 1); game.ApplySettings();
-                    if (GUILayout.Button("保存设置", GUILayout.Width(120))) game.SaveSettings(); GUILayout.EndHorizontal();
+                    if (ButtonHover.LayoutButton("保存设置", GUILayout.Width(120))) game.SaveSettings(); GUILayout.EndHorizontal();
                     break;
                 case RoundPhase.Build:
                     GUILayout.BeginHorizontal();
                     var definitions = game.Catalog.definitions;
-                    for (int i = 0; i < definitions.Length; i++) if (GUILayout.Button((i == selection ? "● " : "") + definitions[i].displayName)) selection = i;
-                    if (GUILayout.Button("方向 " + new[] { "→", "↑", "←", "↓" }[rotation])) rotation = (rotation + 1) % 4;
-                    if (GUILayout.Button("准备")) session.Ready(); GUILayout.EndHorizontal();
+                    for (int i = 0; i < definitions.Length; i++) if (ButtonHover.LayoutButton((i == selection ? "● " : "") + definitions[i].displayName)) selection = i;
+                    if (ButtonHover.LayoutButton("方向 " + new[] { "→", "↑", "←", "↓" }[rotation])) rotation = (rotation + 1) % 4;
+                    if (ButtonHover.LayoutButton("准备")) session.Ready(); GUILayout.EndHorizontal();
                     GUILayout.Label("平台上方点击布置；右键删除。框架不限制布置次数，不定义比赛胜负。");
                     break;
                 case RoundPhase.Ready:
-                    GUILayout.BeginHorizontal(); if (GUILayout.Button("双方就绪，开始")) session.StartAttempt(); if (GUILayout.Button("返回布置")) session.CancelReady(); GUILayout.EndHorizontal(); break;
+                    GUILayout.BeginHorizontal(); if (ButtonHover.LayoutButton("双方就绪，开始")) session.StartAttempt(); if (ButtonHover.LayoutButton("返回布置")) session.CancelReady(); GUILayout.EndHorizontal(); break;
                 case RoundPhase.Run:
                     GUILayout.Label("尝试 " + session.Attempts + " / " + game.Arena.Seconds.ToString("0.0") + "s"); break;
                 case RoundPhase.Pause:
-                    if (GUILayout.Button("继续")) session.TogglePause(); break;
+                    if (ButtonHover.LayoutButton("继续")) session.TogglePause(); break;
                 case RoundPhase.Result:
                     GUILayout.Label("本次结果：" + session.LastResult?.Outcome + "（不等于比赛胜负）");
-                    GUILayout.BeginHorizontal(); if (GUILayout.Button("重试")) session.StartAttempt(); if (GUILayout.Button("继续布置")) session.BeginBuild(); if (GUILayout.Button("手动换边")) session.SwapRoles(); if (GUILayout.Button("主菜单")) session.ReturnToMenu(); GUILayout.EndHorizontal(); break;
+                    GUILayout.BeginHorizontal(); if (ButtonHover.LayoutButton("重试")) session.StartAttempt(); if (ButtonHover.LayoutButton("继续布置")) session.BeginBuild(); if (ButtonHover.LayoutButton("手动换边")) session.SwapRoles(); if (ButtonHover.LayoutButton("主菜单")) session.ReturnToMenu(); GUILayout.EndHorizontal(); break;
             }
         }
         private void Placement()

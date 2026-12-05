@@ -51,7 +51,8 @@ namespace Prison.Tests
             var soda=Place<SodaBottleTrap>(new Vector2(40,30),Vector2.right);StartRun();
             foreach(var facing in new[]{Vector2.right,Vector2.up,Vector2.left,Vector2.down})
             {
-                soda.Initialize(soda.Definition,facing);var runner=game.Arena.Runner;runner.ResetRunner(soda.Muzzle+facing*3-Vector2.up*2);
+                // Keep the target close enough for the short spray to reach it even while it falls.
+                soda.Initialize(soda.Definition,facing);var runner=game.Arena.Runner;runner.ResetRunner(soda.Muzzle+facing*2-Vector2.up*game.Config.standingSize.y*.5f);
                 Assert.IsTrue(game.Arena.Traps.ActivateNearest(runner.Center));Assert.IsFalse(soda.Activate());
                 // Detect the directional impulse itself, before later terrain
                 // collisions legitimately cancel the resulting velocity.

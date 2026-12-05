@@ -45,9 +45,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   parameters:
-    standingSize: {x: 2, y: 3}
-    crouchingSize: {x: 2, y: 2}
-    runSpeed: 20
+    standingSize: {x: 3, y: 3}
+    crouchingSize: {x: 3, y: 2}
+    runSpeed: 15
     crouchSpeed: 4
     acceleration: 80
     releaseDeceleration: 80
@@ -56,10 +56,10 @@ MonoBehaviour:
     airTurnAcceleration: 90
     gravity: 64
     fallGravityMultiplier: 1.6
-    minJumpHeight: 5
-    maxJumpHeight: 8
-    fullJumpHoldTime: 0.24
-    startingCoins: 2
+    minJumpHeight: 6
+    maxJumpHeight: 12
+    fullJumpHoldTime: 0.5
+    startingCoins: 3
     roundIncome: 3
     goalScore: 1
     resultDuration: 4

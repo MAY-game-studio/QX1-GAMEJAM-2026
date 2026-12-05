@@ -70,8 +70,8 @@ namespace Prison.Runtime
             if(game.Session.Phase==RoundPhase.Build){int second=Mathf.CeilToInt(game.BuildTurn.Remaining);if(second!=countdown){countdown=second;if(second<=5&&second>0)Play(SoundCue.Tick);}}
             if(pendingWin&&game.Session.Phase==RoundPhase.Result&&!game.ShowingDeath){pendingWin=false;Play(SoundCue.Win);}
         }
-        public static void Dialogue(){if(Instance==null)return;if(Instance.dialogue!=null)Instance.StopCoroutine(Instance.dialogue);Instance.dialogue=Instance.StartCoroutine(Instance.DialogueBeeps());}
-        private IEnumerator DialogueBeeps(){for(int i=0;i<3;i++){Play(SoundCue.Dialog);yield return new WaitForSecondsRealtime(.09f);}dialogue=null;}
+        public static void Dialogue(Func<bool> speaking=null){if(Instance==null)return;if(Instance.dialogue!=null)Instance.StopCoroutine(Instance.dialogue);Instance.dialogue=Instance.StartCoroutine(Instance.DialogueBeeps(speaking));}
+        private IEnumerator DialogueBeeps(Func<bool> speaking){for(int i=0;speaking==null?i<3:speaking();i++){Play(SoundCue.Dialog);yield return new WaitForSecondsRealtime(.09f);}dialogue=null;}
         private void OnDestroy(){phases?.Dispose();results?.Dispose();if(Instance==this)Instance=null;}
     }
 }

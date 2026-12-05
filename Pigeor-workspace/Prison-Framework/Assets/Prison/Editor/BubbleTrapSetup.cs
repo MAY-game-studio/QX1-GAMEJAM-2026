@@ -35,7 +35,7 @@ namespace Prison.Editor
             EditConfig("SodaBottle",entry=>
             {
                 bool fresh=entry.parameters.prefab==null;
-                var p=entry.parameters;if(fresh){Defaults(p);p.displayName="汽水瓶";p.cost=3;p.category=TrapCategory.Manual;p.cooldown=3;p.burstDuration=1.2f;p.projectileInterval=.12f;p.projectileSpeed=24;p.projectileLifetime=.5f;p.bubbleRadius=.35f;p.force=12;p.muzzleOffset=new Vector2(1.2f,.1f);}
+                var p=entry.parameters;if(fresh){Defaults(p);p.displayName="汽水瓶";p.cost=3;p.category=TrapCategory.Manual;p.cooldown=3;p.burstDuration=1.2f;p.projectileInterval=.12f;p.projectileSpeed=15;p.projectileLifetime=.3f;p.bubbleRadius=.35f;p.force=12;p.muzzleOffset=new Vector2(1.2f,.1f);}
                 p.prefab=AssetDatabase.LoadAssetAtPath<GameObject>(Prefabs+"SodaBottle.prefab").GetComponent<SodaBottleTrap>();p.icon=soda;
                 p.description="手动喷射直线气泡推动角色。确认位置后用方向键选择朝向。";
             });
