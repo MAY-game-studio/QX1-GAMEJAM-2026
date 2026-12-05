@@ -11,7 +11,7 @@ namespace Prison.Runtime
             font=menuFont;var result=game.Session.LastResult.Value;int winner=game.MatchFinished?game.MatchWinner:result.Winner;bool runnerWon=winner==result.Runner;Color color=game.MatchFinished?(winner==1?red:winner==2?new Color(.25f,.38f,.6f):ink):runnerWon?green:red;
             var paper=(Resources.Load<Texture2D>("ArtPack/Menu/Front")??Resources.Load<Texture2D>("Menu/NotebookFront"));Fill(new Rect(0,0,1280,720),cream);if(paper!=null)GUI.DrawTexture(new Rect(0,0,1280,720),paper,ScaleMode.StretchToFill);
             Label(new Rect(300,46,680,64),game.MatchFinished?"本局结束":"P"+result.Winner+"  本次对局获胜！",42,color);
-            Label(new Rect(310,110,660,40),game.MatchFinished?"双方已完成各 6 次角色与陷阱对局":runnerWon?"小恐龙吃到曲奇！":"邪恶铅笔头守住了这一页！",24,ink);
+            Label(new Rect(310,110,660,40),game.MatchFinished?"双方已完成各 6 次角色与陷阱对局":result.Outcome==AttemptOutcome.TimedOut?"时间到，小恐龙未能及时到达曲奇！":runnerWon?"小恐龙吃到曲奇！":"邪恶铅笔头守住了这一页！",24,ink);
             var card=new Rect(344,184,560,390);NotebookUiStyle.Panel(card);
             if(game.MatchFinished)
             {

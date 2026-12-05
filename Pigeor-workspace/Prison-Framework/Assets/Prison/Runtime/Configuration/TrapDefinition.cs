@@ -61,7 +61,7 @@ namespace Prison.Runtime
         [InspectorName("最大摆角"),Range(0,75)]public float swingAngle=35;
         [InspectorName("完整摆动周期（秒）"),Min(.1f)]public float swingPeriod=2.6f;
         [Header("方向与泡泡机关")]
-        [InspectorName("支持四向旋转")] public bool directional;
+        [InspectorName("可选择朝向")] public bool directional;
         [InspectorName("喷口偏移（初始朝右）")] public Vector2 muzzleOffset=new Vector2(1.2f,0);
         [InspectorName("泡泡发射间隔"),Min(.03f)] public float projectileInterval=2;
         [InspectorName("泡泡速度"),Min(.1f)] public float projectileSpeed=8;

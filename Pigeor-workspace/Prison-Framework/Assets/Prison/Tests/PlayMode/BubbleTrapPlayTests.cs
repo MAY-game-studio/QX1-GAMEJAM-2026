@@ -17,6 +17,7 @@ namespace Prison.Tests
         {
             yield return SceneManager.LoadSceneAsync("GameMain");yield return null;game=GameBootstrap.Instance;input=new TestLocalInput();game.UseInput(input);game.OpenSandbox(TestMapPath.MovementArena);
             float deadline=Time.realtimeSinceStartup+10;while((game.Scenes.IsLoading||game.Arena==null)&&Time.realtimeSinceStartup<deadline)yield return null;Assert.NotNull(game.Arena);Assert.AreEqual(7,game.Catalog.definitions.Length);
+            typeof(PartyPlayer).GetProperty("Coins").GetSetMethod(true).Invoke(game.Match.Player(game.Session.Trapper),new object[]{100});
         }
         [UnityTearDown]public IEnumerator Cleanup(){if(wall!=null)Object.Destroy(wall);if(GameBootstrap.Instance!=null)Object.Destroy(GameBootstrap.Instance.gameObject);Time.timeScale=1;yield return null;}
         private T Place<T>(Vector2 point,Vector2 facing)where T:TrapActor
@@ -24,6 +25,23 @@ namespace Prison.Tests
             var data=game.Catalog.definitions.First(d=>d.prefab is T);Assert.IsTrue(game.PlaceTrap(data,point,facing,out var reason),reason);return (T)game.Arena.Traps.Actors.Last();
         }
         private void StartRun(){game.Session.Ready();game.Session.StartAttempt();}
+        [UnityTest]public IEnumerator BubbleGunStaysUprightMirrorsLeftRightAndRejectsVerticalPlacement()
+        {
+            var gun=game.Catalog.definitions.First(d=>d.prefab is BubbleGunTrap);var shop=new TrapShop(new[]{gun},3,_=>0);shop.Draw();
+            typeof(GameBootstrap).GetProperty("Shop").GetSetMethod(true).Invoke(game,new object[]{shop});yield return null;
+            var ui=game.GetComponent<PartyGameUI>();Assert.AreEqual(2,TrapOrientation.Directions(gun).Count);
+            foreach(var facing in new[]{Vector2.left,Vector2.right})
+            {
+                ui.InteractBuild(2);ui.SetPlacementCursor(new Vector2(facing.x<0?40:52,30));ui.InteractBuild(2);Assert.AreEqual("Direction",ui.BuildInteractionMode);
+                ui.NavigateBuild(2,Vector2.up);Assert.AreEqual(Vector2.right,ui.PlacementDirection);ui.NavigateBuild(2,facing);ui.NavigateBuild(2,Vector2.down);Assert.AreEqual(facing,ui.PlacementDirection);
+                ui.InteractBuild(2);var actor=(BubbleGunTrap)game.Arena.Traps.Actors.Last();var graphic=actor.GetComponentInChildren<SpriteRenderer>();
+                Assert.That(Mathf.DeltaAngle(0,graphic.transform.eulerAngles.z),Is.EqualTo(0).Within(.001f));Assert.IsFalse(graphic.flipY);Assert.AreEqual(facing==Vector2.right,graphic.flipX);
+                Assert.That(actor.Muzzle.y,Is.EqualTo(actor.transform.position.y+gun.muzzleOffset.y).Within(.001f));
+                Assert.That(actor.Muzzle.x,Is.EqualTo(actor.transform.position.x+gun.muzzleOffset.x*facing.x).Within(.001f));
+                Physics2D.SyncTransforms();Assert.That(Vector2.Distance(TrapPlacementService.CollisionBounds(gun,actor.transform.position,facing).center,actor.GetComponent<BoxCollider2D>().bounds.center),Is.LessThan(.001f));
+            }
+            Assert.IsFalse(game.Arena.Traps.CanPlace(gun,new Vector2(64,30),0,game.Config.manualSpacing,out var reason,Vector2.up));StringAssert.Contains("朝左或朝右",reason);
+        }
         [UnityTest]public IEnumerator AutomaticBubbleCapturesThenReleasesPlayerWithoutKilling()
         {
             Place<BubbleGunTrap>(new Vector2(16,18),Vector2.left);StartRun();

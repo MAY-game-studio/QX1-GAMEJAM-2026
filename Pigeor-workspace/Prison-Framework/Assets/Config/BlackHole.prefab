@@ -46,7 +46,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   parameters:
     displayName: "\u9ED1\u6D1E"
-    category: 2
+    category: 1
     prefab: {fileID: 4191368412186440944, guid: eca043741fb7004448b9482e7f2d8edb, type: 3}
     cost: 4
     collisionArea:
@@ -62,7 +62,7 @@ MonoBehaviour:
     supportWidth: 1
     supportHeight: 3
     icon: {fileID: 21300000, guid: e9b5fb8ad8acffa4487e6ad192fae27d, type: 3}
-    description: "黑洞：仅牵引范围内的角色和动态物体，接触中心不致死；吸力可在配置中即时调试。"
+    description: "自动循环吸引范围内的角色、动态物体和泡泡；吸引结束后冷却，中心不致死。"
     extendedHeight: 9
     retractTime: 1.6
     influenceSize: {x: 9, y: 9}

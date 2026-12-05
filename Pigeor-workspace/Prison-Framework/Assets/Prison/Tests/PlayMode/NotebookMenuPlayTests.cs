@@ -54,12 +54,41 @@ namespace Prison.Tests
             using(var help=new NotebookHelpMenu())
             {
                 int completed=0;help.Completed+=tutorial=>{Assert.IsTrue(tutorial);completed++;};help.Open(true);
-                while(help.PageIndex+1<help.PageCount){help.CompleteText();help.Next();}
+                while(help.PageIndex+1<help.PageCount||help.DialogueIndex+1<help.DialogueCount){help.CompleteText();help.Next();}
                 Assert.AreEqual(0,completed);Assert.IsTrue(help.IsTyping);Time.timeScale=0;
                 float deadline=Time.realtimeSinceStartup+20;
                 while(help.IsTyping&&Time.realtimeSinceStartup<deadline)yield return null;
                 Assert.IsFalse(help.IsTyping);Assert.IsTrue(help.IsOpen);Assert.AreEqual(1,help.TypingProgress);Assert.AreEqual(0,completed);
                 help.Next();help.Next();Assert.IsFalse(help.IsOpen);Assert.AreEqual(1,completed);
+            }
+        }
+        [Test]public void IllustratedHelpContainsSevenPagesAndTheSuppliedSpeakerSequence()
+        {
+            var document=JsonUtility.FromJson<HelpDocument>(Resources.Load<TextAsset>("Menu/HelpPages").text);
+            Assert.AreEqual(7,document.pages.Length);int segments=0;
+            foreach(var page in document.pages)
+            {
+                var art=Resources.Load<Texture2D>(page.pageArt);Assert.NotNull(art,page.title);Assert.Greater(art.width,1000);Assert.Greater(art.height,500);
+                Assert.IsNotEmpty(page.dialogue);segments+=page.dialogue.Length;
+                foreach(var line in page.dialogue){Assert.That(line.speaker,Is.EqualTo("dinosaur").Or.EqualTo("pencil"));Assert.IsNotEmpty(line.text);}
+            }
+            Assert.AreEqual(12,segments);Assert.AreEqual("dinosaur",document.pages[0].dialogue[0].speaker);Assert.AreEqual(1,document.pages[0].dialogue.Length);
+            Assert.AreEqual("pencil",document.pages[1].dialogue[0].speaker);Assert.AreEqual(1,document.pages[1].dialogue.Length);
+            StringAssert.Contains("修正带",document.pages[6].dialogue[0].text);
+        }
+        [UnityTest]public IEnumerator SamePageDialogueAdvancesBeforeTurningAndSupportsReviewingThePreviousLine()
+        {
+            using(var help=new NotebookHelpMenu())
+            {
+                help.Open();while(help.PageIndex<2){help.CompleteText();help.Next();}
+                Assert.AreEqual(3,help.DialogueCount);Assert.AreEqual(0,help.DialogueIndex);Assert.AreEqual("dinosaur",help.CurrentSpeaker);
+                help.Next();Assert.AreEqual(0,help.DialogueIndex);Assert.IsFalse(help.IsTyping);
+                help.Next();Assert.AreEqual(2,help.PageIndex);Assert.AreEqual(1,help.DialogueIndex);Assert.AreEqual("dinosaur",help.CurrentSpeaker);Assert.IsTrue(help.IsTyping);
+                help.CompleteText();help.Next();Assert.AreEqual(2,help.PageIndex);Assert.AreEqual(2,help.DialogueIndex);Assert.AreEqual("pencil",help.CurrentSpeaker);
+                help.Previous();Assert.AreEqual(1,help.DialogueIndex);Assert.AreEqual("dinosaur",help.CurrentSpeaker);
+                help.CompleteText();help.Next();help.CompleteText();help.Next();Assert.AreEqual(3,help.PageIndex);Assert.AreEqual(0,help.DialogueIndex);
+                help.Previous();Assert.AreEqual(2,help.PageIndex);Assert.AreEqual(2,help.DialogueIndex);Assert.AreEqual("pencil",help.CurrentSpeaker);
+                yield return null;
             }
         }
     }

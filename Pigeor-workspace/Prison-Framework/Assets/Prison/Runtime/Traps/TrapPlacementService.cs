@@ -10,7 +10,7 @@ namespace Prison.Runtime
         {
             return clearance ? PlacementBounds(definition,anchor,facing) : FootprintBounds(definition,anchor,facing);
         }
-        private static Rect AreaBounds(TrapDefinition definition,TrapArea area,Vector2 anchor,Vector2? facing)=>definition.directional?TrapOrientation.Bounds(area,anchor,facing??Vector2.right):area.At(anchor);
+        private static Rect AreaBounds(TrapDefinition definition,TrapArea area,Vector2 anchor,Vector2? facing)=>definition.directional?TrapOrientation.Bounds(area,anchor,facing??Vector2.right,TrapOrientation.HorizontalOnly(definition)):area.At(anchor);
         private static Rect IncludeSwing(TrapDefinition definition,Vector2 anchor,Rect area)
         {if(!(definition.prefab is TapePendulumTrap))return area;var swing=TapePendulumTrap.SweepBounds(definition,anchor);return Rect.MinMaxRect(Mathf.Min(area.xMin,swing.xMin),Mathf.Min(area.yMin,swing.yMin),Mathf.Max(area.xMax,swing.xMax),Mathf.Max(area.yMax,swing.yMax));}
         public static Rect PlacementBounds(TrapDefinition definition,Vector2 anchor,Vector2? facing=null)=>IncludeSwing(definition,anchor,AreaBounds(definition,definition.placementArea,anchor,facing));
@@ -43,6 +43,7 @@ namespace Prison.Runtime
         {
             reason="";
             if(definition==null||definition.prefab==null){reason="陷阱资源未就绪";return false;}
+            if(TrapOrientation.HorizontalOnly(definition)&&facing.HasValue&&Mathf.Abs(facing.Value.y)>Mathf.Abs(facing.Value.x)){reason="泡泡枪只能朝左或朝右";return false;}
             bool collisionValid=definition.collisionArea.IsValid||(definition.prefab is AdhesiveTapeTrap&&definition.collisionArea.IsEmpty);
             if(!collisionValid||!definition.placementArea.IsValid||!definition.footprintArea.IsValid)
             {reason="陷阱范围配置无效：宽高须为正数";return false;}

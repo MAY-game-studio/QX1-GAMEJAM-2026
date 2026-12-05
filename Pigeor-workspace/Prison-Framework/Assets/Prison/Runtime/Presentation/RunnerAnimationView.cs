@@ -49,7 +49,7 @@ namespace Prison.Runtime
         private void OnPhase(PhaseChanged change)
         {
             if(change.Phase==RoundPhase.Build||change.Phase==RoundPhase.Ready||(change.Phase==RoundPhase.Run&&previousPhase!=RoundPhase.Pause))ResetPresentation();
-            if(change.Phase==RoundPhase.Result)dead=game.Session.LastResult.HasValue&&game.Session.LastResult.Value.Outcome!=AttemptOutcome.Arrived;
+            if(change.Phase==RoundPhase.Result)dead=game.Session.LastResult.HasValue&&game.Session.LastResult.Value.IsDeath;
             previousPhase=change.Phase;
         }
         private void Update()

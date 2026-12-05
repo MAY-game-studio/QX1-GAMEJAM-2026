@@ -19,6 +19,17 @@ namespace Prison.Tests
             directory=Path.Combine(Application.temporaryCachePath,"MainMenuTest-"+Guid.NewGuid().ToString("N"));typeof(GameBootstrap).GetField("settingsStore",BindingFlags.Instance|BindingFlags.NonPublic).SetValue(game,new SettingsStore(directory));yield return null;
         }
         [UnityTearDown]public IEnumerator Cleanup(){if(game!=null)UnityEngine.Object.Destroy(game.gameObject);yield return null;AudioListener.volume=originalVolume;if(Directory.Exists(directory))Directory.Delete(directory,true);}
+        [UnityTest]public IEnumerator CreditsUseTheSuppliedOrderRolesAndPortraits()
+        {
+            menu.OpenCredits();var document=menu.Credits;var names=new[]{"阿管","冥空","泡泡大大","水濑濑","鸽者"};var roles=new[]{"策划","美术","美术","音乐","程序"};
+            Assert.AreEqual(5,document.entries.Length);Assert.IsTrue(string.IsNullOrEmpty(document.note));
+            for(int i=0;i<names.Length;i++)
+            {
+                var entry=document.entries[i];Assert.AreEqual(names[i],entry.name);Assert.AreEqual(roles[i],entry.role);
+                var portrait=Resources.Load<Texture2D>(entry.avatar);Assert.NotNull(portrait,entry.name);Assert.Greater(portrait.width,300);Assert.Greater(portrait.height,300);
+            }
+            menu.Back();Assert.IsNull(menu.OpenPanel);Assert.AreEqual(RoundPhase.MainMenu,game.Session.Phase);yield return null;
+        }
         [UnityTest]public IEnumerator SettingsApplyToSeparateAudioChannelsAndPersistOnBack()
         {
             menu.OpenSettings();Assert.AreEqual("设置",menu.OpenPanel);menu.SetMasterVolume(.6f);menu.SetMusicVolume(.15f);menu.SetEffectsVolume(.7f);yield return null;

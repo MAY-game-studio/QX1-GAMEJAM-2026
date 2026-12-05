@@ -32,6 +32,7 @@ namespace Prison.Runtime
         [InspectorName("每张地图回合数"),Min(1)]public int roundsPerMap=3;
         [InspectorName("换图后全屏停留（秒）"),Min(0)]public float mapPreviewDuration=2;
         [InspectorName("布置阶段时长（秒）"),Min(1)]public float buildDuration=60;
+        [InspectorName("对局阶段时长（秒）"),Min(1)]public float runDuration=60;
         [InspectorName("涂改带价格（每回合一次）"),Min(0)]public int correctionTapeCost=5;
         [InspectorName("每轮陷阱选项数"),Range(1,3)]public int shopSlots=3;
         [InspectorName("手操陷阱最小间距"),Min(0)]public float manualSpacing=4.5f;

@@ -23,24 +23,43 @@ namespace Prison.Tests
         private T Place<T>(Vector2 point)where T:TrapActor
         {var data=game.Catalog.definitions.First(d=>d.prefab is T);Assert.IsTrue(game.PlaceTrap(data,point,Vector2.right,out var reason),reason);return (T)game.Arena.Traps.Actors.Last();}
         private void Run(){game.ConfirmBuild(1);game.ConfirmBuild(2);}
-        [UnityTest]public IEnumerator StickerMustBeSelectedAndOnlyOneOfferCanBePlaced()
+        [UnityTest]public IEnumerator StickerMustBeSelectedAndOtherSlotsStayAvailableAfterPlacement()
         {
             var soda=game.Catalog.definitions.First(d=>d.prefab is SodaBottleTrap);var shop=new TrapShop(new[]{soda},3,_=>0);shop.Draw();
             typeof(GameBootstrap).GetProperty("Shop").GetSetMethod(true).Invoke(game,new object[]{shop});yield return null;
             var ui=game.GetComponent<PartyGameUI>();Assert.AreEqual("Offer0",ui.BuildInteractionMode);ui.NavigateBuild(2,Vector2.right);Assert.AreEqual("Offer1",ui.BuildInteractionMode);Assert.AreEqual(0,game.Arena.Traps.Actors.Count);
             ui.InteractBuild(2);Assert.AreEqual("Position",ui.BuildInteractionMode);ui.SetPlacementCursor(new Vector2(40,30));ui.InteractBuild(2);Assert.AreEqual("Direction",ui.BuildInteractionMode);
-            ui.NavigateBuild(2,Vector2.up);ui.InteractBuild(2);Assert.IsTrue(shop.ChoiceTaken);Assert.AreEqual("Confirm",ui.BuildInteractionMode);Assert.AreEqual(1,game.Arena.Traps.Actors.Count);
+            ui.NavigateBuild(2,Vector2.up);ui.InteractBuild(2);Assert.IsTrue(shop.ChoiceTaken);Assert.AreEqual("Offer2",ui.BuildInteractionMode);Assert.AreEqual(1,game.Arena.Traps.Actors.Count);
+            Assert.IsFalse(shop.IsAvailable(1));Assert.IsTrue(shop.IsAvailable(0));Assert.IsTrue(shop.IsAvailable(2));
             var actor=game.Arena.Traps.Actors[0];Assert.That(Mathf.DeltaAngle(90,actor.transform.eulerAngles.z),Is.EqualTo(0).Within(.001f));Assert.AreEqual(Quaternion.identity,actor.GetComponentInChildren<SpriteRenderer>().transform.localRotation);
             Assert.IsTrue(game.TryRefreshShop(out _));Assert.IsFalse(game.Shop.ChoiceTaken);yield return null;Assert.AreEqual("Offer0",ui.BuildInteractionMode);
         }
-        [UnityTest]public IEnumerator ManualBlackHoleBendsBubblesThenCoolsDownAndPauses()
+        [UnityTest]public IEnumerator AutomaticBlackHoleCyclesAnimatesOnlyWhileActiveAndBendsBubbles()
         {
-            var hole=Place<BlackHoleTrap>(new Vector2(40,26));hole.Definition.attractionDuration=.2f;hole.Definition.cooldown=.3f;Run();Assert.AreEqual(TrapCategory.Manual,hole.Category);Assert.IsFalse(hole.IsAttracting);
+            var hole=Place<BlackHoleTrap>(new Vector2(40,26));hole.Definition.attractionDuration=.2f;hole.Definition.cooldown=.3f;
+            var graphic=hole.GetComponentInChildren<SpriteRenderer>();var original=graphic.transform.localRotation;Run();Assert.AreEqual(TrapCategory.Automatic,hole.Category);Assert.IsNull(game.Arena.Traps.NearestManual(hole.ControlPoint));Assert.IsFalse(hole.Activate());
             bubbleObject=new GameObject("Attraction test bubble");bubbleObject.transform.position=new Vector2(39,24);var bubble=bubbleObject.AddComponent<BubbleProjectile>();bubble.Initialize(hole,Vector2.right,hole.Definition,false);
-            Assert.IsTrue(hole.Activate());Assert.IsFalse(hole.Activate());for(int i=0;i<4;i++)yield return new WaitForFixedUpdate();Assert.Greater(bubble.Velocity.y,0);Assert.IsTrue(game.Session.IsRunning);
-            game.Session.TogglePause();yield return new WaitForSecondsRealtime(.1f);Assert.IsTrue(hole.IsAttracting);game.Session.TogglePause();
-            for(int i=0;i<9;i++)yield return new WaitForFixedUpdate();Assert.IsFalse(hole.IsAttracting);Assert.Greater(hole.CooldownRemaining,0);Assert.IsFalse(hole.Activate());
-            for(int i=0;i<20;i++)yield return new WaitForFixedUpdate();Assert.IsTrue(hole.Activate());
+            for(int i=0;i<4;i++)yield return new WaitForFixedUpdate();Assert.Greater(bubble.Velocity.y,0);Assert.IsTrue(hole.IsAttracting);Assert.Greater(Quaternion.Angle(original,graphic.transform.localRotation),1);
+            game.Session.TogglePause();var paused=graphic.transform.localRotation;yield return new WaitForSecondsRealtime(.1f);Assert.IsTrue(hole.IsAttracting);Assert.AreEqual(paused,graphic.transform.localRotation);game.Session.TogglePause();
+            float deadline=Time.realtimeSinceStartup+1;while(hole.IsAttracting&&Time.realtimeSinceStartup<deadline)yield return new WaitForFixedUpdate();
+            Assert.IsFalse(hole.IsAttracting);Assert.Greater(hole.CooldownRemaining,0);var idle=graphic.transform.localRotation;var idleScale=graphic.transform.localScale;
+            for(int i=0;i<3;i++)yield return new WaitForFixedUpdate();Assert.AreEqual(idle,graphic.transform.localRotation);Assert.AreEqual(idleScale,graphic.transform.localScale);
+            deadline=Time.realtimeSinceStartup+1;while(!hole.IsAttracting&&Time.realtimeSinceStartup<deadline)yield return new WaitForFixedUpdate();Assert.IsTrue(hole.IsAttracting);Assert.IsTrue(game.Session.IsRunning);
+            game.Arena.End(AttemptOutcome.Arrived);game.Match.NextRound();Assert.IsFalse(hole.IsAttracting);Assert.AreEqual(original,graphic.transform.localRotation);
+        }
+        [UnityTest]public IEnumerator LandedEraserCanBePushedSlowlyAndStopsAfterReleasingMovement()
+        {
+            var eraser=Place<EraserDropTrap>(new Vector2(40,19));Run();float initialY=eraser.Stone.position.y;Assert.IsTrue(eraser.Activate());
+            float deadline=Time.realtimeSinceStartup+3;
+            while((eraser.IsFalling||eraser.Stone.position.y>initialY-.5f)&&Time.realtimeSinceStartup<deadline)yield return new WaitForFixedUpdate();
+            Assert.IsFalse(eraser.IsFalling);Assert.Less(eraser.Stone.position.y,initialY-.5f);
+            var bounds=eraser.Stone.GetComponent<BoxCollider2D>().bounds;var runner=game.Arena.Runner;
+            runner.ResetRunner(new Vector2(bounds.min.x-game.Config.standingSize.x*.5f-.2f,bounds.min.y+.03f));
+            var input=new TestLocalInput();game.UseInput(input);input.Move=1;float start=eraser.Stone.position.x;float fastest=0;
+            for(int i=0;i<60;i++){yield return new WaitForFixedUpdate();fastest=Mathf.Max(fastest,Mathf.Abs(eraser.Stone.velocity.x));}
+            Assert.IsTrue(game.Session.IsRunning);Assert.That(eraser.Stone.position.x-start,Is.InRange(.1f,3));Assert.Less(fastest,3);
+            input.Move=0;float released=eraser.Stone.position.x;for(int i=0;i<20;i++)yield return new WaitForFixedUpdate();
+            Assert.Less(Mathf.Abs(eraser.Stone.velocity.x),.2f);Assert.Less(eraser.Stone.position.x-released,.6f);Assert.IsTrue(game.Session.IsRunning);
         }
         [UnityTest]public IEnumerator RestingEraserIsSafeButFallingEraserKills()
         {

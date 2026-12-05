@@ -37,6 +37,7 @@ namespace Prison.Runtime
         [InspectorName("每张地图回合数"),Min(1)]public int roundsPerMap=3;
         [InspectorName("换图后全屏停留（秒）"),Min(0)]public float mapPreviewDuration=2;
         public float buildDuration=60;
+        [InspectorName("对局阶段时长（秒）"),Min(1)]public float runDuration=60;
         public int correctionTapeCost=5;
         public Vector2 goalCenter=new Vector2(74,19),goalSize=new Vector2(5,6);
         public float fallLimit=-5;

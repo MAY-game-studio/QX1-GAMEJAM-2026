@@ -4,6 +4,9 @@ namespace Prison.Runtime
     public static class GameplayHudLayout
     {
         public static readonly Rect BuildMap=new Rect(250,66,780,360);
+        public static readonly Rect StickerTray=new Rect(240,574,795,138);
+        public static Rect StickerSlot(int slot)=>new Rect(444+slot*190,596,108,108);
+        public static Rect StickerIcon(int slot)=>new Rect(450+slot*190,596,96,82);
         public static Rect CameraViewport(float blend)
         {
             var r=BuildMap;var target=new Rect(r.x/1280,(720-r.yMax)/720,r.width/1280,r.height/720);

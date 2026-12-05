@@ -30,7 +30,7 @@ namespace Prison.Editor
                 bool fresh=entry.parameters.prefab==null;
                 var p=entry.parameters;if(fresh){Defaults(p);p.displayName="泡泡枪";p.cost=4;p.category=TrapCategory.Automatic;p.delay=.35f;p.projectileInterval=2;p.projectileSpeed=8;p.projectileLifetime=2;p.bubbleRadius=.55f;p.captureDuration=1.25f;p.muzzleOffset=new Vector2(1.2f,.45f);}
                 p.prefab=AssetDatabase.LoadAssetAtPath<GameObject>(Prefabs+"BubbleGun.prefab").GetComponent<BubbleGunTrap>();p.icon=gun;
-                p.description="自动发射泡泡，短暂困住角色。确认位置后用方向键选择朝向。";
+                p.description="自动发射泡泡，短暂困住角色。确认位置后选择朝左或朝右。";
             });
             EditConfig("SodaBottle",entry=>
             {

@@ -1,53 +1,94 @@
 {
   "pages": [
     {
-      "title": "01  ·  这本手账怎么玩？",
-      "subtitle": "随机翻开一张地图，两名玩家轮流扮演角色方和陷阱方。",
-      "leftTitle": "小恐龙的冒险",
-      "leftBody": "从出生点出发，到达曲奇。\n本次对局的获胜玩家获得 {GoalScore} 分。\n观察路线，躲开危险的贴纸！",
-      "rightTitle": "每回合的顺序",
-      "rightBody": "布置贴纸 → 对局 → 结算，每场后交换身份。\n双方各扮演一次为 1 回合，一局共 6 回合。\n第 3 回合后翻页换图，旧陷阱清空。",
-      "dinosaurLine": "曲奇就是我的目标！",
-      "pencilLine": "下回合换你跑！",
-      "aside": "边玩边学就好！",
-      "illustration": ""
+      "title": "一起吃曲奇",
+      "pageArt": "Menu/Tutorial/Page01",
+      "dialogue": [
+        {
+          "speaker": "dinosaur",
+          "text": "哇！这块曲奇看起来好好吃，玩家玩家，我们一起去吃曲奇吧！"
+        }
+      ]
     },
     {
-      "title": "02  ·  先活动一下手指",
-      "subtitle": "按键始终跟随 P1 / P2，身份交换后也不会改变。",
-      "leftTitle": "P1  ·  WASD + J",
-      "leftBody": "A / D 移动，W 跳跃，S 蹲下。\n布置时用 WASD 选择，J 确认。\n陷阱方：J 激活手操陷阱。",
-      "rightTitle": "P2  ·  方向键 + 空格",
-      "rightBody": "← / → 移动，↑ 跳跃，↓ 蹲下。\n布置时用方向键选择，空格确认。\n陷阱方：空格激活手操陷阱。",
-      "dinosaurLine": "长按跳得高，\n空中也能转向。",
-      "pencilLine": "地上蹲下可慢走，\n还可以刹车。",
-      "aside": "Esc 可以暂停对局。",
-      "illustration": "",
-      "keyPrompts": true
+      "title": "小铅笔的阻止计划",
+      "pageArt": "Menu/Tutorial/Page02",
+      "dialogue": [
+        {
+          "speaker": "pencil",
+          "text": "不许拿！上次你吃曲奇，本子上掉的全是渣渣，玩家，我们一起来阻止他吧！"
+        }
+      ]
     },
     {
-      "title": "03  ·  把陷阱贴到纸上",
-      "subtitle": "布置阶段共 {BuildSeconds} 秒；双方都确认后，也可以提前开局。",
-      "leftTitle": "陷阱方 · 购买与放置",
-      "leftBody": "选中贴纸，再移动、确认位置。\n有朝向时，再确认方向。\n刷新一轮需 {RefreshCost} 金币。",
-      "rightTitle": "角色方 · 涂改带",
-      "rightBody": "花 {TapeCost} 金币购买涂改带。\n选中场上一个陷阱，再确认涂掉。\n每回合只能购买、使用一次。",
-      "dinosaurLine": "这张贴纸挡路了，\n我来涂掉它！",
-      "pencilLine": "确认结束布置后，\n本轮就锁定操作。",
-      "aside": "鼠标也可以选择。",
-      "illustration": ""
+      "title": "胜利条件与角色轮换",
+      "pageArt": "Menu/Tutorial/Page03",
+      "dialogue": [
+        {
+          "speaker": "dinosaur",
+          "text": "扮演我的玩家，只需要抵达终点吃掉曲奇就胜利啦！"
+        },
+        {
+          "speaker": "dinosaur",
+          "text": "而扮演小铅笔的玩家，只需要放置陷阱，不让我到终点。"
+        },
+        {
+          "speaker": "pencil",
+          "text": "当然，玩家扮演的角色是不断循环的，上一轮你放置的陷阱，下一轮你就要亲手逃开哦。"
+        }
+      ]
     },
     {
-      "title": "04  ·  认识这些小机关",
-      "subtitle": "手操陷阱只响应离小恐龙最近的一个；注意时机与冷却。",
-      "leftTitle": "危险的贴纸",
-      "leftBody": "铅笔：接触致死，激活后伸长再收回。\n橡皮：只有下落过程中砸中才致死。\n胶带摆锤：自动摆动，接触致死。\n注意观察机关的状态！",
-      "rightTitle": "改变行动的贴纸",
-      "rightBody": "黑洞：手动激活牵引，结束后冷却，中心不致死。\n泡泡枪：暂时困住角色。\n汽水瓶：喷气泡推开角色。\n双面胶：走在上面会减速。",
-      "dinosaurLine": "先看清陷阱，\n再决定怎么跳！",
-      "pencilLine": "抓准时机，\n按下 J / 空格！",
-      "aside": "准备好就开始吧！",
-      "illustration": ""
+      "title": "移动和跳跃",
+      "pageArt": "Menu/Tutorial/Page04",
+      "dialogue": [
+        {
+          "speaker": "dinosaur",
+          "text": "按跳跃键时，长按可以让我跳得更高哦。"
+        },
+        {
+          "speaker": "pencil",
+          "text": "要注意啊，两个玩家的键位操作可不一样，注意区分！"
+        }
+      ]
+    },
+    {
+      "title": "选择与摆放贴纸",
+      "pageArt": "Menu/Tutorial/Page05",
+      "dialogue": [
+        {
+          "speaker": "dinosaur",
+          "text": "小铅笔可以移动方向键选择陷阱贴纸，点击确认键就可以选定陷阱啦。"
+        },
+        {
+          "speaker": "pencil",
+          "text": "摆放时同理，使用方向键可以调整陷阱布置的位置，按下确认键陷阱就布置完成啦。"
+        }
+      ]
+    },
+    {
+      "title": "贴纸价格",
+      "pageArt": "Menu/Tutorial/Page06",
+      "dialogue": [
+        {
+          "speaker": "pencil",
+          "text": "当然啦，购买陷阱贴纸可是要花钱的，贴纸上标有它对应的价格。"
+        }
+      ]
+    },
+    {
+      "title": "修正带与专属陷阱",
+      "pageArt": "Menu/Tutorial/Page07",
+      "dialogue": [
+        {
+          "speaker": "dinosaur",
+          "text": "我们也不是吃素的，\n在小铅笔布置陷阱的时候，\n我们也可以花钱\n购买修正带，\n破坏他的陷阱！"
+        },
+        {
+          "speaker": "pencil",
+          "text": "陷阱有很多种类，\n有自动触发的，\n也有手动触发的，\n布置自己的专属陷阱，\n让小恐龙投降认输吧！"
+        }
+      ]
     }
   ]
 }

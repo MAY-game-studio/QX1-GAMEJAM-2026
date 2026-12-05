@@ -25,7 +25,7 @@ namespace Prison.Runtime
         public int AttemptInRound=>(Match.RoundNumber-1)%2+1;
         public bool MatchFinished=>Session.Phase==RoundPhase.Result&&Match.RoundNumber>=Mathf.Max(1,config.matchRounds)*2;
         public int MatchWinner=>!MatchFinished||Match.Player(1).Score==Match.Player(2).Score?0:Match.Player(1).Score>Match.Player(2).Score?1:2;
-        public bool ShowingDeath=>Session.Phase==RoundPhase.Result&&Session.LastResult.HasValue&&Session.LastResult.Value.Outcome!=AttemptOutcome.Arrived&&resultElapsed<config.deathPresentationDuration;
+        public bool ShowingDeath=>Session.Phase==RoundPhase.Result&&Session.LastResult.HasValue&&Session.LastResult.Value.IsDeath&&resultElapsed<config.deathPresentationDuration;
         public bool IsMapTransition{get;private set;}
         public float MapTurnProgress{get;private set;}
         public Texture2D PreviousMapImage{get;private set;}
@@ -103,7 +103,7 @@ namespace Prison.Runtime
             if(Session.Phase==RoundPhase.Result)
             {
                 resultElapsed+=Time.unscaledDeltaTime;
-                float death=Session.LastResult.Value.Outcome==AttemptOutcome.Arrived?0:config.deathPresentationDuration;
+                float death=Session.LastResult.Value.IsDeath?config.deathPresentationDuration:0;
                 ResultRemaining=Mathf.Max(0,config.resultDuration+death-resultElapsed);
                 if(!ShowingDeath&&((!MatchFinished&&ResultRemaining<=0)||UnityEngine.Input.GetKeyDown(KeyCode.J)||UnityEngine.Input.GetKeyDown(KeyCode.Space)))ContinueAfterResult();
                 Input.Clear();return;

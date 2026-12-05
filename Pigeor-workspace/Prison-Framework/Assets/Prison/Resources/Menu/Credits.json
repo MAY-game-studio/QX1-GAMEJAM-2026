@@ -3,23 +3,28 @@
   "entries": [
     {
       "role": "策划",
-      "name": "阿管"
+      "name": "阿管",
+      "avatar": "Menu/Crew/Portrait01"
     },
     {
       "role": "美术",
-      "name": "冥空"
+      "name": "冥空",
+      "avatar": "Menu/Crew/Portrait02"
     },
     {
       "role": "美术",
-      "name": "泡泡大大"
+      "name": "泡泡大大",
+      "avatar": "Menu/Crew/Portrait03"
     },
     {
       "role": "音乐",
-      "name": "清风水獭"
+      "name": "水濑濑",
+      "avatar": "Menu/Crew/Portrait04"
     },
     {
       "role": "程序",
-      "name": "鸽者"
+      "name": "鸽者",
+      "avatar": "Menu/Crew/Portrait05"
     }
   ]
 }

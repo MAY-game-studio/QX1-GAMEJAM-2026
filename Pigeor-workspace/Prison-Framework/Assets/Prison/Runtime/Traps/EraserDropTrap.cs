@@ -6,6 +6,7 @@ namespace Prison.Runtime
         [SerializeField] private SpriteRenderer supportGraphic, eraserGraphic;
         [SerializeField] private Rigidbody2D stone;
         private bool dropped,landed,fallingBeforePhysics;
+        private const float MaxPushSpeed=1.5f,PushDeceleration=8;
         public bool IsFalling=>dropped&&!landed&&stone!=null&&stone.velocity.y<-.5f;
         public bool HasDropped => dropped;
         public Rigidbody2D Stone => stone;
@@ -46,14 +47,24 @@ namespace Prison.Runtime
             if(!Running)return;fallingBeforePhysics=IsFalling;
             var hitbox=stone.GetComponent<BoxCollider2D>();
             if(IsFalling&&hitbox!=null)KillInBox(hitbox.bounds.center,hitbox.bounds.size);
-            if(stone.velocity.y < -35)stone.velocity=new Vector2(stone.velocity.x,-35);
+            if(dropped)
+            {
+                float x=Mathf.Clamp(stone.velocity.x,-MaxPushSpeed,MaxPushSpeed);
+                if(landed)x=Mathf.MoveTowards(x,0,PushDeceleration*Time.fixedDeltaTime);
+                stone.velocity=new Vector2(x,Mathf.Max(stone.velocity.y,-35));
+            }
         }
         public void OnStoneContact(Collider2D other)
         { if(Running&&IsFalling&&other.GetComponentInParent<RunnerMotor>()!=null)HitRunner(); }
         public void OnStoneCollision(Collision2D collision)
         {
             bool falling=fallingBeforePhysics&&!landed;
-            if(collision.collider.GetComponentInParent<RunnerMotor>()!=null){if(Running&&falling)foreach(var contact in collision.contacts)if(contact.normal.y>.5f){HitRunner();break;}return;}
+            if(collision.collider.GetComponentInParent<RunnerMotor>()!=null)
+            {
+                if(Running&&falling)foreach(var contact in collision.contacts)if(contact.normal.y>.5f){HitRunner();break;}
+                if(landed)stone.velocity=new Vector2(Mathf.Clamp(stone.velocity.x,-MaxPushSpeed,MaxPushSpeed),stone.velocity.y);
+                return;
+            }
             if(dropped)foreach(var contact in collision.contacts)if(contact.normal.y>.5f){landed=true;break;}
         }
     }

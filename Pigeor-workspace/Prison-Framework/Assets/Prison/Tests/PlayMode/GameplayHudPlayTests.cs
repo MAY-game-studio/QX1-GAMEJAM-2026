@@ -55,7 +55,7 @@ namespace Prison.Tests
             int slot=game.Shop.Offers.ToList().FindIndex(d=>d.directional);Assert.GreaterOrEqual(slot,0);
             for(int i=0;i<slot;i++)ui.NavigateBuild(2,Vector2.right);ui.InteractBuild(2);Assert.AreEqual("Position",ui.BuildInteractionMode);
             ui.SetPlacementCursor(new Vector2(40,30));ui.InteractBuild(2);Assert.AreEqual("Direction",ui.BuildInteractionMode);Assert.AreEqual(0,game.Arena.Traps.Actors.Count);Assert.AreEqual(Vector2.right,ui.PlacementDirection);
-            ui.NavigateBuild(2,Vector2.up);ui.InteractBuild(2);Assert.AreEqual(1,game.Arena.Traps.Actors.Count);Assert.AreEqual(Vector2.up,game.Arena.Traps.Actors[0].Facing);Assert.AreEqual("Offer"+slot,ui.BuildInteractionMode);
+            ui.NavigateBuild(2,Vector2.up);ui.InteractBuild(2);Assert.AreEqual(1,game.Arena.Traps.Actors.Count);Assert.AreEqual(Vector2.up,game.Arena.Traps.Actors[0].Facing);Assert.AreEqual("Offer"+((slot+1)%3),ui.BuildInteractionMode);
         }
         [UnityTest]public IEnumerator MapAnimatesIntoBuildViewportAndReturnsToFullScreen()
         {
@@ -78,8 +78,46 @@ namespace Prison.Tests
                 Assert.IsTrue(game.Shop.ChoiceTaken);Assert.AreEqual(1,game.Arena.Traps.Actors.Count);Assert.AreEqual(1,ui.HighlightedStickerSlot);
                 Assert.IsTrue(game.TryRefreshShop(out var reason),reason);yield return null;Assert.AreEqual(-1,ui.HighlightedStickerSlot);
                 ui.InteractBuild(2);Assert.AreEqual(0,ui.HighlightedStickerSlot);
-                for(int i=0;i<60;i++)ui.NavigateBuild(2,Vector2.down);
+                for(int i=0;i<60&&ui.BuildInteractionMode=="Position";i++)ui.NavigateBuild(2,Vector2.down);
                 Assert.AreEqual("Offer0",ui.BuildInteractionMode);Assert.AreEqual(-1,ui.HighlightedStickerSlot);
+            }
+            finally{Object.Destroy(soda);}
+        }
+        [UnityTest]public IEnumerator BothTrappersCanUseAllThreeSlotsIndependentlyAndRefreshRestoresThem()
+        {
+            var soda=Object.Instantiate(game.Catalog.definitions.First(d=>d.prefab is SodaBottleTrap));soda.cost=1;
+            try
+            {
+                foreach(int player in new[]{2,1})
+                {
+                    Assert.AreEqual(player,game.Session.Trapper);
+                    typeof(PartyPlayer).GetProperty("Coins").GetSetMethod(true).Invoke(game.Match.Player(player),new object[]{20});
+                    var shop=new TrapShop(new[]{soda},3,_=>0);shop.Draw();
+                    typeof(GameBootstrap).GetProperty("Shop").GetSetMethod(true).Invoke(game,new object[]{shop});yield return null;
+                    int actors=game.Arena.Traps.Actors.Count;
+                    for(int slot=0;slot<3;slot++)
+                    {
+                        Assert.AreEqual("Offer"+slot,ui.BuildInteractionMode);ui.InteractBuild(player);Assert.AreEqual("Position",ui.BuildInteractionMode);
+                        if(slot==0)
+                        {
+                            ui.SetPlacementCursor(game.Arena.SpawnPoint);ui.InteractBuild(player);
+                            Assert.AreEqual("Position",ui.BuildInteractionMode);Assert.AreEqual(0,shop.UsedCount);Assert.AreEqual(20,game.Match.Player(player).Coins);
+                        }
+                        ui.SetPlacementCursor(new Vector2(40+slot*12,30));ui.InteractBuild(player);Assert.AreEqual("Direction",ui.BuildInteractionMode);
+                        ui.NavigateBuild(player,Vector2.up);ui.InteractBuild(player);
+                        Assert.AreEqual(slot+1,shop.UsedCount);Assert.AreEqual(2-slot,shop.RemainingCount);Assert.AreEqual(19-slot,game.Match.Player(player).Coins);
+                        Assert.AreEqual(actors+slot+1,game.Arena.Traps.Actors.Count);
+                        for(int i=0;i<3;i++){Assert.AreEqual(i>slot,shop.IsAvailable(i));Assert.AreEqual(i<=slot,ui.IsStickerLifted(i));}
+                    }
+                    Assert.AreEqual("Confirm",ui.BuildInteractionMode);Assert.IsFalse(shop.Choose(0));Assert.AreEqual(3,shop.UsedCount);
+                    Assert.IsTrue(game.TryRefreshShop(out var reason),reason);yield return null;
+                    Assert.AreEqual(0,shop.UsedCount);Assert.AreEqual(3,shop.RemainingCount);Assert.AreEqual("Offer0",ui.BuildInteractionMode);
+                    Assert.AreEqual(actors+3,game.Arena.Traps.Actors.Count);for(int i=0;i<3;i++){Assert.IsTrue(shop.IsAvailable(i));Assert.IsFalse(ui.IsStickerLifted(i));}
+                    game.ConfirmBuild(1);game.ConfirmBuild(2);game.Arena.End(AttemptOutcome.Arrived);Assert.IsTrue(game.Match.NextRound());
+                    // Old traps survive a normal round, so clear them only for the second player's controlled fixture.
+                    foreach(var actor in game.Arena.Traps.Actors.ToArray())game.Arena.Traps.Remove(actor);
+                    yield return null;
+                }
             }
             finally{Object.Destroy(soda);}
         }

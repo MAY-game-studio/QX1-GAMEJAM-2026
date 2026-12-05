@@ -27,7 +27,7 @@ namespace Prison.Runtime
         private void RotatePlacement()
         {
             if(selection<0||selection>=game.Shop.Offers.Count||!game.Shop.Offers[selection].directional)return;
-            placementFacing=TrapOrientation.Next(placementFacing);notice="放置朝向 "+TrapOrientation.Symbol(placementFacing);
+            placementFacing=TrapOrientation.Next(game.Shop.Offers[selection],placementFacing);notice="放置朝向 "+TrapOrientation.Symbol(placementFacing);
         }
         private void Box(Rect r, Color color) { GUI.color = color; GUI.DrawTexture(r, pixel); GUI.color = Color.white; }
         private void Text(Rect r, string text, int size = 18, Color? color = null)

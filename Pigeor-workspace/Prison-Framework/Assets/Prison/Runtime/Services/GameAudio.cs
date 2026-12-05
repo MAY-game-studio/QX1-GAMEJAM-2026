@@ -56,18 +56,19 @@ namespace Prison.Runtime
         {
             if(change.Phase==RoundPhase.Pause){music.Pause();world.Pause();Play(SoundCue.Page);}
             else if(previous==RoundPhase.Pause){music.UnPause();world.UnPause();Play(SoundCue.Page);}
-            if(change.Phase==RoundPhase.Run&&previous!=RoundPhase.Pause)Play(SoundCue.Go);
+            if(change.Phase==RoundPhase.Run&&previous!=RoundPhase.Pause){Play(SoundCue.Go);countdown=Mathf.CeilToInt(game.Config.runDuration);}
             if(change.Phase==RoundPhase.Build)countdown=Mathf.CeilToInt(game.BuildTurn.Remaining);
             if(change.Phase!=RoundPhase.Run&&change.Phase!=RoundPhase.Pause)world.Stop();
             if(change.Phase!=RoundPhase.Result)pendingWin=false;
             previous=change.Phase;
         }
-        private void OnResult(AttemptResult result){pendingWin=true;if(result.Outcome!=AttemptOutcome.Arrived)Play(SoundCue.Hit);}
+        private void OnResult(AttemptResult result){pendingWin=true;if(result.IsDeath)Play(SoundCue.Hit);}
         private void Update()
         {
             if(game==null||game.Session==null)return;
             music.volume=game.Settings.musicVolume;ui.volume=world.volume=game.Settings.effectsVolume;
-            if(game.Session.Phase==RoundPhase.Build){int second=Mathf.CeilToInt(game.BuildTurn.Remaining);if(second!=countdown){countdown=second;if(second<=5&&second>0)Play(SoundCue.Tick);}}
+            float remaining=game.Session.Phase==RoundPhase.Build?game.BuildTurn.Remaining:game.Session.Phase==RoundPhase.Run&&game.Arena!=null?game.Arena.Remaining:-1;
+            if(remaining>=0){int second=Mathf.CeilToInt(remaining);if(second!=countdown){countdown=second;if(second<=5&&second>0)Play(SoundCue.Tick);}}
             if(pendingWin&&game.Session.Phase==RoundPhase.Result&&!game.ShowingDeath){pendingWin=false;Play(SoundCue.Win);}
         }
         public static void Dialogue(Func<bool> speaking=null){if(Instance==null)return;if(Instance.dialogue!=null)Instance.StopCoroutine(Instance.dialogue);Instance.dialogue=Instance.StartCoroutine(Instance.DialogueBeeps(speaking));}

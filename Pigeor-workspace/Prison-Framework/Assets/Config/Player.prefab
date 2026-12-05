@@ -64,6 +64,7 @@ MonoBehaviour:
     goalScore: 1
     resultDuration: 4
     buildDuration: 60
+    runDuration: 60
     correctionTapeCost: 5
     refreshCost: 2
     shopSlots: 3

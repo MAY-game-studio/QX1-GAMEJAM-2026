@@ -1,9 +1,10 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 namespace Prison.Runtime
 {
     public enum HomeAction { Start,Settings,Help,Credits,Quit }
-    [Serializable]public sealed class CreditEntry {public string role,name;}
+    [Serializable]public sealed class CreditEntry {public string role,name,avatar;}
     [Serializable]public sealed class CreditsDocument {public string title,note;public CreditEntry[] entries;}
     public sealed partial class NotebookMenu
     {
@@ -13,6 +14,7 @@ namespace Prison.Runtime
         private bool preferencesDirty,waitForNeutral;
         private Vector2 creditsScroll;
         private CreditsDocument credits;
+        private readonly Dictionary<string,Texture2D> creditPortraits=new Dictionary<string,Texture2D>();
         public HomeAction SelectedAction=>selected;
         public string OpenPanel=>Help.IsOpen?"帮助":popup;
         public int SelectedSetting=>settingSelection;
@@ -93,7 +95,7 @@ namespace Prison.Runtime
         }
         private void PopupContents()
         {
-            Fill(new Rect(0,0,1280,720),new Color(0,0,0,.5f));var r=popup=="退出游戏"?new Rect(390,230,500,270):new Rect(320,140,640,470);NotebookUiStyle.Panel(r);
+            Fill(new Rect(0,0,1280,720),new Color(0,0,0,.5f));var r=popup=="退出游戏"?new Rect(390,230,500,270):popup=="制作人员"?new Rect(280,160,720,390):new Rect(320,140,640,470);NotebookUiStyle.Panel(r);
             Label(new Rect(r.x+20,r.y+15,r.width-40,48),popup=="退出游戏"?"是否退出游戏":popup,30,red);
             if(popup=="设置")SettingsContents(r);
             else if(popup=="制作人员")CreditsContents(r);
@@ -124,10 +126,22 @@ namespace Prison.Runtime
         }
         private void CreditsContents(Rect r)
         {
-            var document=Credits;var entries=document.entries??new CreditEntry[0];bool hasNote=!string.IsNullOrWhiteSpace(document.note);var viewport=new Rect(r.x+35,r.y+75,r.width-70,290);var content=new Rect(0,0,viewport.width-20,Mathf.Max(viewport.height,entries.Length*52+(hasNote?60:0)));
+            var document=Credits;var entries=document.entries??new CreditEntry[0];bool hasNote=!string.IsNullOrWhiteSpace(document.note);
+            int columns=Mathf.Clamp(entries.Length,1,5),rows=Mathf.CeilToInt(entries.Length/(float)columns);
+            var viewport=new Rect(r.x+24,r.y+88,r.width-48,220);float cellWidth=(viewport.width-20)/columns;
+            var content=new Rect(0,0,viewport.width-20,Mathf.Max(viewport.height,rows*204+(hasNote?60:0)));
             creditsScroll=GUI.BeginScrollView(viewport,creditsScroll,content);
-            for(int i=0;i<entries.Length;i++){var entry=entries[i];Label(new Rect(8,i*52,150,45),entry.role,20,red);Label(new Rect(165,i*52,content.width-175,45),string.IsNullOrWhiteSpace(entry.name)?"待填写":entry.name,20,ink);}
-            if(hasNote)Label(new Rect(10,entries.Length*52,content.width-20,55),document.note,16,ink);GUI.EndScrollView();
+            for(int i=0;i<entries.Length;i++)
+            {
+                var entry=entries[i];float x=i%columns*cellWidth,y=i/columns*204;
+                var portrait=CreditPortrait(entry.avatar);
+                if(portrait!=null)GUI.DrawTexture(new Rect(x+(cellWidth-96)*.5f,y+10,96,96),portrait,ScaleMode.ScaleToFit,true);
+                Label(new Rect(x,y+118,cellWidth,32),string.IsNullOrWhiteSpace(entry.name)?"待填写":entry.name,20,ink);
+                Label(new Rect(x,y+154,cellWidth,28),entry.role,18,red);
+            }
+            if(hasNote)Label(new Rect(10,rows*204,content.width-20,55),document.note,16,ink);GUI.EndScrollView();
         }
+        private Texture2D CreditPortrait(string path)
+        {if(string.IsNullOrWhiteSpace(path))return null;if(!creditPortraits.TryGetValue(path,out var portrait)){portrait=Resources.Load<Texture2D>(path);creditPortraits[path]=portrait;}return portrait;}
     }
 }

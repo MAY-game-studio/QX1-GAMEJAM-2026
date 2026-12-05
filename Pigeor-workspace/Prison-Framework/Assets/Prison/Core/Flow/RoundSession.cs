@@ -3,7 +3,7 @@ using System;
 namespace Prison.Core
 {
     public enum RoundPhase { MainMenu, Build, Ready, Run, Result, Pause }
-    public enum AttemptOutcome { Arrived, TrapHit, Fell }
+    public enum AttemptOutcome { Arrived, TrapHit, Fell, TimedOut }
 
     public readonly struct PhaseChanged
     {
@@ -18,6 +18,7 @@ namespace Prison.Core
         public int Runner { get; }
         public AttemptOutcome Outcome { get; }
         public int Winner => Outcome == AttemptOutcome.Arrived ? Runner : 3 - Runner;
+        public bool IsDeath => Outcome == AttemptOutcome.TrapHit || Outcome == AttemptOutcome.Fell;
         public float Seconds { get; }
     }
 

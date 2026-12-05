@@ -19,6 +19,7 @@ namespace Prison.Runtime
         public LevelDefinition Level => level;
         public Vector2 SpawnPoint => level != null ? level.spawn : GameBootstrap.Instance.Config.spawn;
         public float Seconds => seconds;
+        public float Remaining => Mathf.Max(0,Mathf.Max(1,GameBootstrap.Instance.Config.runDuration)-seconds);
         public void Initialize(RunnerMotor motor, TrapPlacementService traps, LevelDefinition definition = null) { runner = motor; placement = traps; level = definition; }
         public void ConfigureMap(Sprite sprite,GoalZone goalZone){terrainSprite=sprite;goal=goalZone;}
         private void Start()
@@ -66,8 +67,9 @@ namespace Prison.Runtime
         {
             var game = GameBootstrap.Instance;
             if (game == null || !game.Session.IsRunning) return;
-            seconds += Time.deltaTime;
+            seconds = Mathf.Min(seconds+Time.deltaTime,Mathf.Max(1,game.Config.runDuration));
             if (runner.Feet.y < (level != null ? level.fallLimit : -5)) End(AttemptOutcome.Fell);
+            else if (Remaining<=0) End(AttemptOutcome.TimedOut);
         }
         public void End(AttemptOutcome outcome)
         {
