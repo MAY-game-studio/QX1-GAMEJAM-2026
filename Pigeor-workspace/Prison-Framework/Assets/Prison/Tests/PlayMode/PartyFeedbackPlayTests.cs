@@ -67,6 +67,30 @@ namespace Prison.Tests
             game.Arena.Runner.ResetRunner(new Vector2(40,11.03f));Assert.IsTrue(eraser.Activate());
             for(int i=0;i<90&&game.Session.IsRunning;i++)yield return new WaitForFixedUpdate();Assert.AreEqual(RoundPhase.Result,game.Session.Phase);Assert.AreEqual(AttemptOutcome.TrapHit,game.Session.LastResult.Value.Outcome);
         }
+        [UnityTest]public IEnumerator LandedEraserSupportsCrouchAndRepeatedJumps()
+        {
+            var eraser=Place<EraserDropTrap>(new Vector2(40,19));Run();float initialY=eraser.Stone.position.y;Assert.IsTrue(eraser.Activate());
+            float deadline=Time.realtimeSinceStartup+3;
+            while((eraser.IsFalling||eraser.Stone.position.y>initialY-.5f)&&Time.realtimeSinceStartup<deadline)yield return new WaitForFixedUpdate();
+            Assert.IsFalse(eraser.IsFalling);Assert.Less(eraser.Stone.position.y,initialY-.5f);
+            // Move the fallen stone clear of its mount so the support cannot act as a low ceiling.
+            var clearPosition=eraser.Stone.position+Vector2.right*5;eraser.Stone.transform.position=clearPosition;eraser.Stone.position=clearPosition;
+            Physics2D.SyncTransforms();yield return new WaitForFixedUpdate();Assert.Greater(eraser.Stone.position.x,44);
+            var stone=eraser.Stone.GetComponent<BoxCollider2D>();var runner=game.Arena.Runner;var input=new TestLocalInput();game.UseInput(input);
+            runner.ResetRunner(new Vector2(stone.bounds.center.x,stone.bounds.max.y+.04f));
+            for(int i=0;i<12;i++)yield return new WaitForFixedUpdate();Assert.IsTrue(runner.IsGrounded,"feet="+runner.Feet+" velocity="+runner.Velocity+" stone="+stone.bounds+" stoneVelocity="+eraser.Stone.velocity+" phase="+game.Session.Phase);
+            input.CrouchHeld=true;for(int i=0;i<2;i++)yield return new WaitForFixedUpdate();Assert.IsTrue(runner.IsCrouching);
+            input.CrouchHeld=false;for(int i=0;i<2;i++)yield return new WaitForFixedUpdate();Assert.IsFalse(runner.IsCrouching,"feet="+runner.Feet+" stone="+stone.bounds+" head overlaps="+string.Join("; ",Physics2D.OverlapBoxAll(runner.Feet+Vector2.up*(game.Config.crouchingSize.y+(game.Config.standingSize.y-game.Config.crouchingSize.y)*.5f),new Vector2(game.Config.standingSize.x-.1f,game.Config.standingSize.y-game.Config.crouchingSize.y-.06f),0,(1<<9)|(1<<10)).Select(c=>c.name+" "+c.bounds)));
+            for(int attempt=0;attempt<2;attempt++)
+            {
+                float takeoff=runner.Feet.y;input.JumpPressed=input.JumpHeld=true;
+                yield return new WaitForFixedUpdate();Assert.Greater(runner.Feet.y,takeoff+.2f);Assert.Greater(runner.Velocity.y,0);Assert.IsFalse(runner.IsGrounded);
+                for(int i=0;i<4;i++)yield return new WaitForFixedUpdate();
+                input.JumpHeld=false;deadline=Time.realtimeSinceStartup+3;
+                while(!runner.IsGrounded&&Time.realtimeSinceStartup<deadline)yield return new WaitForFixedUpdate();
+                Assert.IsTrue(runner.IsGrounded);Assert.That(runner.Feet.y,Is.EqualTo(stone.bounds.max.y).Within(.1f));Assert.IsTrue(game.Session.IsRunning);
+            }
+        }
         [UnityTest]public IEnumerator DeathIsVisibleBeforeResultAndTrapperReceivesScore()
         {
             Run();game.Config.resultDuration=10;game.Arena.End(AttemptOutcome.TrapHit);Assert.IsTrue(game.ShowingDeath);Assert.IsFalse(game.ContinueAfterResult());Assert.AreEqual(1,game.Match.Player(2).Score);

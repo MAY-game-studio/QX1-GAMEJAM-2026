@@ -2,9 +2,12 @@ Shader "Prison/HomeMotion"
 {
     Properties
     {
-        _MainTex("Finished cover",2D)="white"{}
-        _HelpTex("Notebook icon",2D)="black"{}
+        _MainTex("Original cover",2D)="white"{}
+        _PaperTex("Restored paper",2D)="white"{}
+        _StartTex("Start ticket",2D)="black"{}
         _SettingsTex("Gear icon",2D)="black"{}
+        _HelpTex("Notebook icon",2D)="black"{}
+        _CreditsTex("Crew icon",2D)="black"{}
         _ExitTex("Exit icon",2D)="black"{}
     }
     SubShader
@@ -17,40 +20,36 @@ Shader "Prison/HomeMotion"
             #pragma fragment frag
             #pragma target 3.0
             #include "UnityCG.cginc"
-            sampler2D _MainTex,_HelpTex,_SettingsTex,_ExitTex;
+            sampler2D _MainTex,_PaperTex,_StartTex,_HelpTex,_SettingsTex,_CreditsTex,_ExitTex;
             float4 _MainTex_TexelSize,_ArtRect;
-            float4 _HelpRect,_SettingsRect,_ExitRect;
-            float4 _Zones[5],_Motion[5];
-            fixed4 iconOver(fixed4 paper,sampler2D icon,float4 area,float2 source)
+            float4 _Icons[5],_Motion[5],_Restore[5];
+            fixed4 iconOver(fixed4 paper,sampler2D icon,int index,float2 canvas)
             {
-                if(area.z<=0||area.w<=0)return paper;
-                float2 uv=(source-area.xy)/area.zw;
+                float2 local=(canvas-_Icons[index].xy-_Motion[index].xy)*float2(1280,720);
+                float angle=_Motion[index].z,s=sin(angle),c=cos(angle);
+                local=float2(c*local.x+s*local.y,-s*local.x+c*local.y);
+                float2 uv=local/(_Icons[index].zw*float2(1280,720)*(1+_Motion[index].w))+.5;
                 if(all(uv>=0)&&all(uv<=1)){fixed4 ink=tex2D(icon,uv);paper.rgb=lerp(paper.rgb,ink.rgb,ink.a);}
                 return paper;
             }
             fixed4 frag(v2f_img input):SV_Target
             {
-                float2 uv=input.uv;
-                // Warp only the selected drawing, with the edge fixed to the paper.
-                [unroll]for(int i=0;i<5;i++)
-                {
-                    float2 delta=input.uv-_Zones[i].xy;
-                    float edge=max(abs(delta.x/_Zones[i].z),abs(delta.y/_Zones[i].w));
-                    float weight=1-smoothstep(.74,1.12,edge);
-                    float2 local=delta*float2(1280,720)-_Motion[i].xy*float2(1280,720);
-                    float s=sin(_Motion[i].z),c=cos(_Motion[i].z);
-                    float2 rotated=float2(c*local.x+s*local.y,-s*local.x+c*local.y)/(1+_Motion[i].w);
-                    uv+=(rotated/float2(1280,720)-delta)*weight;
-                }
-                float2 source=(uv-_ArtRect.xy)/_ArtRect.zw;
-                // Continue the clean wooden margins across a widescreen display.
-                source.x=1-abs(1-source.x);
-                source.x=abs(source.x);
+                float2 source=(input.uv-_ArtRect.xy)/_ArtRect.zw;
+                source.x=abs(1-abs(1-source.x));
                 source=clamp(source,abs(_MainTex_TexelSize.xy)*3,1-abs(_MainTex_TexelSize.xy)*3);
                 fixed4 color=tex2D(_MainTex,source);
-                color=iconOver(color,_HelpTex,_HelpRect,source);
-                color=iconOver(color,_SettingsTex,_SettingsRect,source);
-                color=iconOver(color,_ExitTex,_ExitRect,source);
+                fixed4 clean=tex2D(_PaperTex,source);
+                [unroll]for(int i=0;i<5;i++)
+                {
+                    float2 local=(source-_Restore[i].xy)/_Restore[i].zw;
+                    float edge=min(min(local.x,1-local.x),min(local.y,1-local.y));
+                    color.rgb=lerp(color.rgb,clean.rgb,smoothstep(0,.035,edge));
+                }
+                color=iconOver(color,_StartTex,0,input.uv);
+                color=iconOver(color,_SettingsTex,1,input.uv);
+                color=iconOver(color,_HelpTex,2,input.uv);
+                color=iconOver(color,_CreditsTex,3,input.uv);
+                color=iconOver(color,_ExitTex,4,input.uv);
                 color.a=1;return color;
             }
             ENDCG

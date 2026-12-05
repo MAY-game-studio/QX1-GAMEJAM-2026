@@ -20,6 +20,12 @@ namespace Prison.Runtime
         private int stepVariant;private bool sampledGround;
         private Vector3 captureBaseScale;
         private readonly Dictionary<TrapActor,float> surfaceSlows=new Dictionary<TrapActor,float>();
+        private readonly RaycastHit2D[] groundHits=new RaycastHit2D[8];
+        private readonly Collider2D[] headHits=new Collider2D[8];
+        private ContactFilter2D SolidSurfaceFilter
+        {
+            get{var filter=new ContactFilter2D();filter.SetLayerMask(groundMask.value|(1<<10));filter.useTriggers=false;return filter;}
+        }
         public float SurfaceSpeedMultiplier
         {get{float value=1;foreach(var entry in surfaceSlows)if(entry.Key!=null&&entry.Key.isActiveAndEnabled)value=Mathf.Min(value,entry.Value);return value;}}
         public void SetSurfaceSlow(TrapActor source,float multiplier){if(source!=null)surfaceSlows[source]=Mathf.Clamp(multiplier,.05f,1);}
@@ -75,7 +81,21 @@ namespace Prison.Runtime
         }
         private void ClearCaptureVisual(){if(captureVisual!=null){captureVisual.SetActive(false);Destroy(captureVisual);captureVisual=null;}}
         private bool HasStandingRoom()
-        {float extra=standingSize.y-crouchingSize.y;if(extra<=.001f)return true;return Physics2D.OverlapBox(body.position+Vector2.up*(crouchingSize.y+extra*.5f),new Vector2(Mathf.Max(.01f,standingSize.x-.1f),Mathf.Max(.01f,extra-.06f)),0,groundMask)==null;}
+        {
+            float extra=standingSize.y-crouchingSize.y;if(extra<=.001f)return true;
+            int count=Physics2D.OverlapBox(body.position+Vector2.up*(crouchingSize.y+extra*.5f),new Vector2(Mathf.Max(.01f,standingSize.x-.1f),Mathf.Max(.01f,extra-.06f)),0,SolidSurfaceFilter,headHits);
+            for(int i=0;i<count;i++)if(headHits[i]!=box&&headHits[i].attachedRigidbody!=body)return false;
+            return true;
+        }
+        private bool HasGroundContact()
+        {
+            // Solid trap bodies (including a fallen eraser) are walkable surfaces;
+            // effect triggers and side contacts must not grant a jump.
+            if(body.velocity.y>.1f)return false;
+            int count=Physics2D.BoxCast(body.position+Vector2.up*.12f,new Vector2(Mathf.Max(.01f,box.size.x-.2f),.12f),0,Vector2.down,SolidSurfaceFilter,groundHits,.2f);
+            for(int i=0;i<count;i++)if(groundHits[i].collider!=box&&groundHits[i].rigidbody!=body&&groundHits[i].normal.y>.5f)return true;
+            return false;
+        }
         private void SetCrouch(bool crouch)
         {
             IsCrouching=crouch;var size=crouch?crouchingSize:standingSize;
@@ -104,7 +124,7 @@ namespace Prison.Runtime
             float effectiveGravity = body.velocity.y < -.01f ? gravity * Mathf.Max(1, config.fallGravityMultiplier) : gravity;
             body.gravityScale = effectiveGravity / Mathf.Max(.01f, Mathf.Abs(Physics2D.gravity.y));
             bool wasGrounded=IsGrounded;
-            IsGrounded = Physics2D.BoxCast(body.position + Vector2.up * .12f, new Vector2(Mathf.Max(.01f,box.size.x-.2f), .12f), 0, Vector2.down, .2f, groundMask) && body.velocity.y <= .1f;
+            IsGrounded = HasGroundContact();
             if(sampledGround&&!wasGrounded&&IsGrounded&&previousVerticalSpeed<-.5f)GameAudio.Play(SoundCue.Land);sampledGround=true;
             coyote = IsGrounded ? .09f : Mathf.Max(0, coyote - dt);
             bool wantsCrouch = IsGrounded && input.CrouchHeld;

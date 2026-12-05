@@ -79,6 +79,26 @@ namespace Prison.Tests
             input.CrouchHeld=true;Step();ceiling=new GameObject("Low ceiling");ceiling.layer=9;ceiling.transform.position=new Vector2(0,3.65f);ceiling.AddComponent<BoxCollider2D>().size=new Vector2(10,.7f);Physics2D.SyncTransforms();
             input.CrouchHeld=false;Step();Assert.IsTrue(motor.IsCrouching);Object.DestroyImmediate(ceiling);ceiling=null;Step();Assert.IsFalse(motor.IsCrouching);
         }
+        [Test]public void SolidTrapSupportsLandingAndJumping()
+        {
+            ceiling=new GameObject("Solid trap platform");ceiling.layer=10;ceiling.transform.position=new Vector2(0,1);
+            ceiling.AddComponent<BoxCollider2D>().size=new Vector2(8,2);motor.ResetRunner(new Vector2(0,2.03f));Physics2D.SyncTransforms();
+            for(int i=0;i<30;i++)Step();Assert.IsTrue(motor.IsGrounded,"A solid trap top must provide ground contact.");
+            Assert.That(Jump(1),Is.InRange(config.minJumpHeight-.3f,config.minJumpHeight+.4f));
+        }
+        [Test]public void TriggerTrapCannotProvideGroundOrAllowAnAirJump()
+        {
+            ground.SetActive(false);ceiling=new GameObject("Trap trigger");ceiling.layer=10;ceiling.transform.position=Vector2.zero;
+            var trigger=ceiling.AddComponent<BoxCollider2D>();trigger.size=new Vector2(8,1);trigger.isTrigger=true;
+            motor.ResetRunner(new Vector2(0,.55f));Physics2D.SyncTransforms();Step();Assert.IsFalse(motor.IsGrounded);
+            input.JumpPressed=input.JumpHeld=true;Step();Assert.IsFalse(motor.IsGrounded);Assert.Less(motor.Velocity.y,0);
+        }
+        [TestCase(false)][TestCase(true)]public void TrapCeilingBlocksStandingOnlyWhenSolid(bool trigger)
+        {
+            input.CrouchHeld=true;Step();ceiling=new GameObject("Trap ceiling");ceiling.layer=10;ceiling.transform.position=new Vector2(0,3.65f);
+            var obstacle=ceiling.AddComponent<BoxCollider2D>();obstacle.size=new Vector2(10,.7f);obstacle.isTrigger=trigger;Physics2D.SyncTransforms();
+            input.CrouchHeld=false;Step();Assert.AreEqual(!trigger,motor.IsCrouching);
+        }
         [Test]public void CrouchedPlayerCanMoveSlowlyInBothDirections()
         {
             input.CrouchHeld=true;input.Move=1;for(int i=0;i<80;i++)Step();

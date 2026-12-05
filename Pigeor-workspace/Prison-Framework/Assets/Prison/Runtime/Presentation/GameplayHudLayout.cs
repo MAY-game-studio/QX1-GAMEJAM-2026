@@ -5,6 +5,9 @@ namespace Prison.Runtime
     {
         public static readonly Rect BuildMap=new Rect(250,66,780,360);
         public static readonly Rect StickerTray=new Rect(240,574,795,138);
+        public static readonly Rect BuildConfirmNote=new Rect(454,421,372,130);
+        public static readonly Rect CardDescriptionNote=new Rect(254,421,178,151);
+        public static Rect ConfirmButton(int player)=>new Rect(481+(player-1)*196,485,144,32);
         public static Rect StickerSlot(int slot)=>new Rect(444+slot*190,596,108,108);
         public static Rect StickerIcon(int slot)=>new Rect(450+slot*190,596,96,82);
         public static Rect CameraViewport(float blend)

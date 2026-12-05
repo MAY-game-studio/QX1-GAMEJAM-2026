@@ -59,7 +59,7 @@ namespace Prison.Runtime
             int index=(int)item;if(index<3)return GameplayHudLayout.StickerSlot(index).center;
             if(item==BuildFocus.Refresh)return new Vector2(1157.5f,681);
             if(item==BuildFocus.Tape)return new Vector2(player==1?130:1150,395);
-            return new Vector2(player==1?550:730,501);
+            return GameplayHudLayout.ConfirmButton(player).center;
         }
         private List<BuildFocus> AvailableFocus(int player)
         {
@@ -160,7 +160,12 @@ namespace Prison.Runtime
         {
             bool hover=r.Contains(Event.current.mousePosition)&&(!circle||(Event.current.mousePosition-r.center).sqrMagnitude<=r.width*r.width*.25f);
             bool selected=focus[player-1]==item&&game.CanEditBuild(player);
-            if(selected)PackArt.Draw(player==1?"UI/P1Right":"UI/P2Right",new Rect(r.x-42,r.center.y-15,34,30));
+            if(selected)
+            {
+                float breath=.5f-.5f*Mathf.Cos(Time.unscaledTime*Mathf.PI*2/1.45f+(player-1)*Mathf.PI);
+                float scale=1+.14f*breath;var center=new Vector2(r.x-25,r.center.y);
+                PackArt.Draw(player==1?"UI/P1Right":"UI/P2Right",new Rect(center-new Vector2(17,15)*scale,new Vector2(34,30)*scale));
+            }
             using(ButtonHover.Begin("Hud/P"+player+"/"+item,r,enabled,hover,selected))
             {
                 if(item==BuildFocus.Confirm)PackArt.Draw(player==1?"UI/P1Ready":"UI/P2Ready",new Rect(r.x+3,r.y+3,26,r.height-6));
@@ -237,18 +242,18 @@ namespace Prison.Runtime
                 if(r.Contains(Event.current.mousePosition))hovered=i;
             }
             if(HudButton(new Rect(1050,652,215,58),"刷新陷阱贴纸",trapper,BuildFocus.Refresh,editing&&game.Match.CanBuy(trapper,game.Config.refreshCost)))InteractBuild(trapper);
-            var ready=new Rect(454,447,372,78);Paper(ready);HudLabel(new Rect(454,449,372,28),"确认结束布置  （"+game.BuildTurn.ConfirmedCount+"/2）",20);
-            for(int p=1;p<=2;p++)if(HudButton(new Rect(466+(p-1)*180,485,168,32),"P"+p+" "+(game.BuildTurn.HasConfirmed(p)?"已确认":p==1?"J 确认":"空格确认"),p,BuildFocus.Confirm,game.CanEditBuild(p)))InteractBuild(p);
+            var ready=GameplayHudLayout.BuildConfirmNote;PackArt.Draw("UI/BuildConfirmNote",ready,null,false);HudLabel(new Rect(468,452,344,28),"确认结束布置  （"+game.BuildTurn.ConfirmedCount+"/2）",20);
+            for(int p=1;p<=2;p++)if(HudButton(GameplayHudLayout.ConfirmButton(p),"P"+p+" "+(game.BuildTurn.HasConfirmed(p)?"已确认":p==1?"J 确认":"空格确认"),p,BuildFocus.Confirm,game.CanEditBuild(p)))InteractBuild(p);
             if(hovered<0&&(int)focus[trapper-1]<Mathf.Min(3,game.Shop.Offers.Count))hovered=(int)focus[trapper-1];
             if(hovered>=0)
             {
-                var d=game.Shop.Offers[hovered];var r=new Rect(254,439,190,105);Box(new Rect(r.x+3,r.y+4,r.width,r.height),new Color(0,0,0,.12f));Box(r,new Color(.98f,.91f,.61f));PackArt.Draw("UI/Note1",r,null,false);
-                HudLabel(new Rect(r.x+10,r.y+5,r.width-20,26),d.displayName,18);
-                var body=new Rect(r.x+10,r.y+31,r.width-20,70);var style=NotebookUiStyle.Text(font,14,ink,TextAnchor.UpperLeft);
+                var d=game.Shop.Offers[hovered];var r=GameplayHudLayout.CardDescriptionNote;PackArt.Draw("UI/CardDescriptionNote",r,null,false);
+                HudLabel(new Rect(r.x+10,r.y+30,r.width-20,25),d.displayName,17);
+                var body=new Rect(r.x+12,r.y+58,r.width-24,82);var style=NotebookUiStyle.Text(font,13,ink,TextAnchor.UpperLeft);
                 while(style.fontSize>10&&style.CalcHeight(new GUIContent(d.description),body.width)>body.height)style.fontSize--;
                 GUI.Label(body,d.description,style);
             }
-            if(!string.IsNullOrEmpty(notice))HudLabel(new Rect(450,526,590,25),notice,14);
+            if(!string.IsNullOrEmpty(notice))HudLabel(new Rect(450,548,590,25),notice,14);
         }
         private void DrawStickerTray()
         {
